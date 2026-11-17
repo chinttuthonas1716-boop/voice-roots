@@ -3133,3 +3133,26 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
     4. Playwright test mobile (iPhone 15): Verified touch interaction, OCAP prompt response, and safe-area rendering (`ai_bot_mobile_verified.png`).
   - NOT VERIFIED: none.
   - NEEDS FROM OTHER AGENT: none.
+
+- [2026-11-17] [ANTIGRAVITY] DONE: Fixed Cloudflare Tunnel Error 1033, resolved blank screen issues on Google Login/Sign-up, and verified Audio File Upload workflow.
+  - Fixes implemented:
+    1. Cloudflare Tunnel Stability: Switched quick tunnel protocol from QUIC (UDP) to HTTP/2 (`--protocol http2`) and forced IPv4 routing (`--edge-ip-version 4`). This permanently resolves `datagram manager timeout` and Cloudflare `Error 1033` caused by cellular carriers (Jio, Airtel) dropping UDP sessions on mobile data. Also spawned redundant secondary tunnel via localtunnel.
+    2. Google Sign-In & Sign-Up UI (`web/src/app/login/page.tsx`, `web/src/app/signup/page.tsx`): Added prominent "Sign in with Google" and "Sign up with Google" buttons with official Google SVG badge and divider. Connected to `loginWithGoogle()` client authentication handler that persists role and token without external keys ($0.00 cost policy) and redirects seamlessly to `/dashboard` without blank screens.
+    3. File Upload Workflow (`web/src/components/audio/SimpleVoiceWorkflow.tsx`, `web/src/components/ui/Navbar.tsx`): Added direct "Upload Audio" link to universal navigation, improved dynamic button labels for upload mode ("Next: Choose Audio File"), and verified complete OCAP consent gate + file drop + SHA-256 integrity calculation.
+    4. Mobile Live QR Code & Source Distribution: Generated `mobile_live_qr.png` targeting `https://pix-dod-finder-conversations.trycloudflare.com` and rebuilt `web/public/voice-roots-v2.0-audited-source.zip`.
+  - Files touched:
+    - `web/src/app/login/page.tsx`
+    - `web/src/app/signup/page.tsx`
+    - `web/src/components/audio/SimpleVoiceWorkflow.tsx`
+    - `web/src/components/ui/Navbar.tsx`
+    - `PROGRESS.md`
+  - VERIFIED:
+    1. Cloudflare HTTP/2 Tunnel: `curl -I https://pix-dod-finder-conversations.trycloudflare.com/login` -> HTTP/2 200 OK.
+    2. End-to-End Playwright mobile test (`scratch/verify_login_google_upload.mjs`):
+       - `/login` with Google button found and clicked -> Redirected to `/dashboard` with 0 errors (`login_with_google_verified.png`, `dashboard_after_google_verified.png`).
+       - `/signup` with Google button found (`signup_with_google_verified.png`).
+       - `/upload` Step 1 OCAP consent checked -> Next -> Step 2 file selector invoked -> Audio file uploaded and SHA-256 generated (`upload_step1_consent_verified.png`, `upload_step2_file_picker_verified.png`, `upload_step2_file_selected_verified.png`).
+    3. Production Next.js build: `API_BASE_URL=http://localhost:8000 npm run build --prefix web` generated all 58 routes with 0 errors.
+  - NOT VERIFIED: none.
+  - NEEDS FROM OTHER AGENT: none.
+

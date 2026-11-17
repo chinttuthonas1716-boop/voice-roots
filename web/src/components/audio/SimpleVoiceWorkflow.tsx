@@ -542,7 +542,7 @@ export function SimpleVoiceWorkflow({ initialMode }: SimpleVoiceWorkflowProps) {
                 disabled={!hasConsent}
                 className="w-full h-12 rounded-full bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] font-bold text-xs uppercase tracking-wider border border-[#A6C48A]/40 shadow-lg shadow-[#102B20]/60 flex items-center justify-center gap-2 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                <span>Next: Capture voice</span>
+                <span>{mode === "upload" ? "Next: Choose Audio File" : "Next: Capture Voice"}</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>

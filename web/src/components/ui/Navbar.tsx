@@ -20,6 +20,7 @@ import {
   Sparkles,
   ArrowRight,
   Code2,
+  Upload,
 } from "lucide-react";
 import { getCurrentUser, logoutUser, type UserProfile } from "@/lib/auth";
 import { useAppLanguage } from "@/lib/languageContext";
@@ -59,6 +60,7 @@ export function Navbar() {
     { href: "/translate", label: "Translate", icon: Languages },
     { href: "/explore", label: "Explore Languages", icon: Languages },
     { href: "/record", label: "Record Voice", icon: Mic },
+    { href: "/upload", label: "Upload Audio", icon: Upload },
     { href: "/dictionary", label: "Dictionary", icon: BookOpen },
     { href: "/archive", label: "Digital Archives", icon: HardDrive },
     { href: "/dashboard", label: "My recordings", icon: Sparkles },
