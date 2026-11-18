@@ -3156,3 +3156,11 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
   - NOT VERIFIED: none.
   - NEEDS FROM OTHER AGENT: none.
 
+- [2026-11-18] [ANTIGRAVITY] DONE: Refreshed expired 24h Cloudflare Tunnel with new persistent HTTP/2 connection.
+  - Tunnel status: Reconnected to Cloudflare Mumbai edge (BOM) via HTTP/2 and IPv4.
+  - Live public URL: `https://mechanisms-anywhere-provisions-common.trycloudflare.com`
+  - Re-generated mobile QR code `mobile_live_qr.png`.
+  - VERIFIED: All routes (`/`, `/login`, `/upload`, `/translate`, `/download`) return HTTP/2 200 OK.
+  - NOT VERIFIED: none.
+  - NEEDS FROM OTHER AGENT: none.
+
