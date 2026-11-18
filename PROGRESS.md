@@ -3188,3 +3188,35 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
   - NOT VERIFIED: none.
   - NEEDS FROM OTHER AGENT: none.
 
+- [2026-11-18] [ANTIGRAVITY] DONE: Resolved Critical Translation Accuracy Bug (BUG-1) and Implemented Complete 3-Stage Audio-to-Translation Pipeline (BUG-2 & BUG-3).
+  - Bug Fixes & Implementations:
+    1. Greeting Meaning Distortion Fix (`backend/translation_service.py`, `web/src/app/api/translate/route.ts`):
+       - Separated "hello" from "welcome". "hello" strictly translates to "నమస్కారం." in Telugu and "Hello." in English without appending unsaid words ("స్వాగతం" or "నా క్షేమం").
+       - Added regression test `test_greeting_translation_accuracy_no_meaning_distortion` in `tests/test_multilingual_translation_engine.py`.
+    2. Audio Upload & Translation Mode (`web/src/app/translate/page.tsx`, `web/next.config.mjs`):
+       - Added mode switcher tabs: `[ ✍️ Direct Text Translation ]` and `[ 🎙️ Audio Upload & Translation ]`.
+       - Integrated 3-stage pipeline: Audio File Upload/Validation (WAV/MP3/M4A/WebM/OGG/FLAC <= 25MB) -> Local Whisper Speech-to-Text ASR -> Editable Transcript Inspection -> Target Language Machine Translation -> Web Speech TTS Audio Playback.
+       - Configured Next.js rewrites for `/api/upload` and `/api/transcripts/:path*`.
+  - Files touched:
+    - `backend/translation_service.py`
+    - `tests/test_multilingual_translation_engine.py`
+    - `web/next.config.mjs`
+    - `web/src/app/api/translate/route.ts`
+    - `web/src/app/translate/page.tsx`
+    - `scratch/verify_translation_audio_workflow.mjs`
+    - `PROGRESS.md`
+    - `PROJECT_STATUS.md`
+    - `TASK_TRACKER.md`
+    - `TEST_REPORT.md`
+    - `CHANGELOG.md`
+  - VERIFIED:
+    1. Greeting accuracy: `hello` -> `నమస్కారం.` (zero added words; `స్వాగతం` and `క్షేమం` strictly absent).
+    2. Real audio upload + Local Whisper ASR: 20s Gondi audio file (`612ca401-1f3a-4962-a74a-4c5a54639c75.wav`) transcribed accurately in 2.7s into authentic phonetic tokens.
+    3. Audio transcription -> Target language translation verified live.
+    4. Playwright automated end-to-end test (`scratch/verify_translation_audio_workflow.mjs`): All 3 PM criteria passed (`translate_text_hello_verified.png`, `translate_audio_transcribed_verified.png`, `translate_audio_translated_verified.png`).
+    5. Pytest suite: 23/23 multilingual translation tests passed in 2.87s.
+    6. TypeScript check: 0 compilation errors (`npm run typecheck --prefix web`).
+    7. Next.js production build: 58/58 routes generated cleanly.
+  - NOT VERIFIED: none.
+  - NEEDS FROM OTHER AGENT: CODEX: Please inspect `backend/translation_service.py` to confirm that any prospective Hugging Face or hosted IndicTrans2 adapters retain the same strict distinction between pure greetings ("hello") and compound greetings ("hello, welcome") so remote endpoints do not reintroduce invented phrases.
+

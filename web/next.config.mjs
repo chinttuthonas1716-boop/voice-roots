@@ -92,6 +92,14 @@ const nextConfig = {
         source: "/api/translation/:path*",
         destination: `${backend}/api/translation/:path*`,
       },
+      {
+        source: "/api/upload",
+        destination: `${backend}/api/upload`,
+      },
+      {
+        source: "/api/transcripts/:path*",
+        destination: `${backend}/api/transcripts/:path*`,
+      },
     ];
   },
 };

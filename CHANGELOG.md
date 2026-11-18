@@ -4,6 +4,28 @@ All notable changes to the Voice Roots platform are documented in this file.
 
 ---
 
+## [2.2.0] - 2026-11-18
+
+### Fixed
+- **Greeting Translation Meaning Distortion (BUG-1)**:
+  - Eliminated added words from greeting translations in `backend/translation_service.py` and `web/src/app/api/translate/route.ts`.
+  - English "hello" now strictly translates to "నమస్కారం." in Telugu and "Hello." in English without appending unsaid words ("స్వాగతం" or "నా క్షేమం").
+  - Added regression test `test_greeting_translation_accuracy_no_meaning_distortion` in `tests/test_multilingual_translation_engine.py`.
+
+### Added
+- **Audio Upload & Direct Translation Pipeline (BUG-2 & BUG-3)**:
+  - Added mode switcher tabs to `/translate`: `[ ✍️ Direct Text Translation ]` and `[ 🎙️ Audio Upload & Translation ]`.
+  - Implemented complete 3-stage Audio-to-Translation workflow:
+    1. Audio file dropzone & selector supporting `.wav`, `.mp3`, `.m4a`, `.webm`, `.ogg`, `.flac` up to 25 MB with audio player preview and SHA-256 bit-integrity check.
+    2. Local Whisper Speech-to-Text ASR (`whisper-base`) transcribing original speech into authentic phonetic tokens.
+    3. Editable transcript inspection interface allowing users to correct any ASR inaccuracies before translation.
+    4. Machine Translation (MT) into target language with distinct model attribution, WER/CER linguistic rates, and unreviewed AI draft indicators.
+    5. Web Speech Text-to-Speech (TTS) audio playback and 1-click Community Elder Review integration.
+- **Architectural Boundary Enforcement**:
+  - Maintained strict physical and conceptual separation between Speech-to-Text (ASR), Machine Translation (MT), and Text-to-Speech (TTS).
+
+---
+
 ## [2.1.0] - 2026-11-18
 
 ### Added

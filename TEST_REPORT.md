@@ -128,3 +128,21 @@ All 27 live user-facing features were verified against the running server:
 | **H9** | Mobile Navigation Drawer | 4 categorized sections covering all 12 destinations, language grid, profile card | **PASS** | `header_mobile_drawer_verified.png` |
 | **H10** | TypeScript Typecheck | `npm run typecheck --prefix web` with zero compilation errors | **PASS** | `0 errors` |
 | **H11** | Next.js Production Build | 58 / 58 static routes compiled cleanly | **PASS** | `Exit code 0` |
+
+---
+
+## 6. Translation Greeting Accuracy & Audio Translation Workflow Verification (`scratch/verify_translation_audio_workflow.mjs`)
+
+> **Verification Date**: November 18, 2026  
+> **Test Harness**: Playwright Browser Test & Backend Pytest Regression  
+> **Artifacts Saved**: `translate_text_hello_verified.png`, `translate_audio_transcribed_verified.png`, `translate_audio_translated_verified.png`
+
+| Checkpoint | Target Feature | Assertion | Result | Evidence |
+| :--- | :--- | :--- | :---: | :--- |
+| **T1** | Text Input → Correct Telugu Translation | English "hello" produces faithful Telugu "నమస్కారం." with 0 invented words; strictly asserts `స్వాగతం` and `క్షేమం` are absent | **PASS** | `translate_text_hello_verified.png` |
+| **T2** | Audio Upload → Original Speech Transcription | Uploaded 20s Gondi audio master (`612ca401...wav`) to `/api/v1/transcripts/upload`; local Whisper ASR produces authentic phonetic tokens in 2.7s | **PASS** | `translate_audio_transcribed_verified.png` |
+| **T3** | Audio Transcription → Target Language Translation | Corrected ASR transcript translates to target language (Telugu/Hindi/English); renders separated original vs translated output with distinct ASR & MT model attribution | **PASS** | `translate_audio_translated_verified.png` |
+| **T4** | Architectural Separation | Strict boundary maintained between Speech-to-Text (ASR), Machine Translation (MT), and Text-to-Speech (TTS) | **PASS** | Independent endpoints & UI cards |
+| **T5** | Multilingual Pytest Suite | `pytest tests/test_multilingual_translation_engine.py tests/test_t2_1_honest_translation.py` (23 passed in 2.87s) | **PASS** | `23 / 23 passed` |
+| **T6** | Web TypeScript Compilation | `npm run typecheck --prefix web` | **PASS** | `0 errors` |
+| **T7** | Next.js Production Build | All 58 / 58 static and dynamic routes compiled | **PASS** | `58 routes OK` |

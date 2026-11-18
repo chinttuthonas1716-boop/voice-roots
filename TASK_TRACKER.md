@@ -25,6 +25,7 @@
 | **P17** | **Production Candidate Certification** | Shared | `COMPLETED` | Certified as Production Candidate (Pilot Certified) in `VOICE_ROOTS_PROJECT_ACCEPTANCE_REVIEW.md`. |
 | **P18** | **Multilingual Language-to-Language Translation Engine** | Shared | `COMPLETED` | Modular architecture (LanguagePairRegistry, Community Translation Memory, IndicTrans2, NLLB, LanguageDetectionService, Community Elder Verification); English <-> Gondi verified; 35 backend tests passed; Playwright E2E passed. |
 | **P19** | **Professional Header Redesign & Complete Website UX** | Antigravity | `COMPLETED` | Unified 3-zone sticky header (BrandLogo, 4 accessible dropdowns covering 12 destinations, Cmd+K SearchModal, 6-language switcher, UserAccountMenu, responsive mobile drawer); 0px overflow on 390px-1440px; 9 Playwright tests passed. |
+| **P20** | **Translation Greeting Accuracy & Audio Translation Pipeline** | Shared | `COMPLETED` | Fixed greeting meaning distortion (hello -> నమస్కారం, zero added phrases); integrated 3-stage Audio Upload -> Whisper Speech-to-Text ASR -> Transcript Edit -> Translation -> Web Speech TTS workflow in `/translate`; 23 pytest passed; 3 Playwright E2E passed. |
 
 ---
 

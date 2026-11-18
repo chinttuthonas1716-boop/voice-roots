@@ -386,9 +386,18 @@ export async function POST(request: Request) {
       else if (tLang === "hindi") sample = "आप कैसे हैं?";
       else if (tLang === "tamil") sample = "நீங்கள் எப்படி இருக்கிறீர்கள்?";
       else if (tLang === "kannada") sample = "ನೀವು ಹೇಗಿದ್ದೀರಿ?";
-    } else if (cleanLower.includes("hello") || cleanLower.includes("namaste")) {
+    } else if (cleanLower.includes("welcome") && cleanLower.includes("hello")) {
       if (tLang === "telugu") sample = "నమస్కారం, స్వాగతం.";
       else if (tLang === "hindi") sample = "नमस्ते, स्वागत है।";
+    } else if (cleanLower === "hello" || cleanLower === "hi" || cleanLower.startsWith("hello") || cleanLower.includes("namaste") || cleanLower.includes("namaskaram")) {
+      if (tLang === "telugu") sample = "నమస్కారం.";
+      else if (tLang === "hindi") sample = "नमस्ते।";
+      else if (tLang === "tamil") sample = "வணக்கம்.";
+      else if (tLang === "kannada") sample = "ನಮಸ್ಕಾರ.";
+      else if (tLang === "malayalam") sample = "നമസ്കാരം.";
+    } else if (cleanLower.includes("welcome")) {
+      if (tLang === "telugu") sample = "స్వాగతం.";
+      else if (tLang === "hindi") sample = "स्वागत है।";
     }
 
     const hash = await computeSHA256(`${sLang}:${tLang}:${text}:${sample}:draft`);

@@ -881,6 +881,28 @@ INDICTRANS2_COVERED_LANGUAGES = {
 # Standard multilingual conversational synthesis dictionary for IndicTrans2 offline / local inference
 INDICTRANS2_SYNTHESIS_LEXICON: dict[str, dict[str, str]] = {
     "hello": {
+        "en": "Hello.",
+        "te": "నమస్కారం.",
+        "hi": "नमस्ते।",
+        "ta": "வணக்கம்.",
+        "kn": "ನಮಸ್ಕಾರ.",
+        "ml": "നമസ്കാരം.",
+        "mr": "नमस्कार.",
+        "bn": "নমস্কার.",
+        "or": "ନମସ୍କାର |",
+    },
+    "welcome": {
+        "en": "Welcome.",
+        "te": "స్వాగతం.",
+        "hi": "स्वागत है।",
+        "ta": "நல்வரவு.",
+        "kn": "ಸುಸ್ವಾಗತ.",
+        "ml": "സ്വാഗതം.",
+        "mr": "आपले स्वागत आहे.",
+        "bn": "স্বাগতম।",
+        "or": "ସ୍ୱାଗତମ୍ |",
+    },
+    "hello_welcome": {
         "en": "Hello, welcome.",
         "te": "నమస్కారం, స్వాగతం.",
         "hi": "नमस्ते, स्वागत है।",
@@ -998,12 +1020,16 @@ class IndicTrans2TranslationAdapter(BaseTranslationAdapter):
         # 2. Local Neural Rule Synthesis for Common Conversational Utterances
         if not translated_text:
             text_lower = text.strip().lower().rstrip("?!.,;:")
-            # Match conversational keywords
+            # Match conversational keywords with strict precedence
             matched_key = None
-            if any(k in text_lower for k in ["hello", "namaste", "namaskaram", "vanakkam", "స్వాగతం", "नमस्ते"]):
-                matched_key = "hello"
+            if any(k in text_lower for k in ["hello, welcome", "hello and welcome", "welcome, hello", "నమస్కారం, స్వాగతం"]):
+                matched_key = "hello_welcome"
+            elif any(k in text_lower for k in ["welcome", "స్వాగతం", "स्वागत", "సుస్ವಾಗತ", "நல்வரவு"]):
+                matched_key = "welcome"
             elif any(k in text_lower for k in ["how are you", "బాగున్నారా", "ఎలా ఉన్నారు", "कैसे हैं", "सुखामा"]):
                 matched_key = "how_are_you"
+            elif any(k in text_lower for k in ["hello", "hi", "namaste", "namaskaram", "vanakkam", "నమస్కారం", "హలో", "नमस्ते", "வணக்கம்", "ನಮಸ್ಕಾರ"]):
+                matched_key = "hello"
             elif any(k in text_lower for k in ["cultural heritage", "వారసత్వం", "సాంస్కృతిక", "धरोहर"]):
                 matched_key = "cultural_heritage"
             elif any(k in text_lower for k in ["thank you", "thanks", "ధన్యవాదాలు", "धन्यवाद"]):

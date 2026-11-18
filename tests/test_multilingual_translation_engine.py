@@ -46,6 +46,28 @@ client = TestClient(main.app)
 
 # ─── 1. Core Bidirectional Neural Pairs (IndicTrans2) ─────────────────────────
 
+def test_greeting_translation_accuracy_no_meaning_distortion():
+    """Verify English 'hello' produces faithful Telugu 'నమస్కారం' without inventing phrases (BUG-1 fix)."""
+    resp = client.post(
+        "/api/translation/translate",
+        json={"text": "hello", "source_language": "en", "target_language": "te"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "నమస్కారం" in data["translated_text"]
+    # Crucial check: verify that unsaid phrases like 'welcome' or 'I am fine' are NEVER added
+    assert "స్వాగతం" not in data["translated_text"]
+    assert "క్షేమం" not in data["translated_text"]
+
+    # Reverse greeting test: Telugu 'నమస్కారం' -> English 'Hello'
+    resp_rev = client.post(
+        "/api/translation/translate",
+        json={"text": "నమస్కారం", "source_language": "te", "target_language": "en"},
+    )
+    assert resp_rev.status_code == 200
+    data_rev = resp_rev.json()
+    assert "hello" in data_rev["translated_text"].lower()
+
 def test_english_to_scheduled_languages():
     """Verify English translates directly to scheduled languages (Hindi, Telugu)."""
     resp_hi = client.post(
