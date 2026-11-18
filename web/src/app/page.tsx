@@ -195,7 +195,7 @@ export default function HomePage() {
   const currentDialectInfo = languageSources.find((l) => l.name === selectedDialect) || languageSources[0];
 
   return (
-    <div className="min-h-screen pb-24 pt-16 sm:pt-20 overflow-x-hidden w-full">
+    <div className="min-h-screen pb-24 pt-20 sm:pt-24 overflow-x-hidden w-full">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 py-3 sm:py-6 space-y-10 sm:space-y-12">
@@ -223,70 +223,40 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#081610] via-[#102B20]/45 to-[#081610]/75 pointer-events-none" />
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[500px] h-[350px] bg-[#A6C48A]/10 rounded-full blur-[100px] pointer-events-none animate-mist-drift" />
 
-          {/* Inner Stage Navbar (Reference: Image 1 Header Bar) */}
-          <div className="relative z-20 flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/10 backdrop-blur-md bg-black/20">
-            {/* Left: Hamburger & Brand */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => setActiveStage(activeStage === "hero" ? "collective" : "hero")}
-                className="text-[#F5F3E9] hover:text-[#A6C48A] transition p-1"
-                aria-label="Toggle stage"
-              >
-                <Menu className="h-5 w-5" />
-              </button>
-              <span className="font-bold text-lg tracking-tight text-[#F5F3E9] font-sans">
-                forest<span className="text-[#A6C48A]">.</span>
-                <span className="text-xs text-[#A6C48A]/75 font-normal ml-2 hidden sm:inline">
-                  (Voice Roots)
-                </span>
+          {/* Hero Stage Context Bar */}
+          <div className="relative z-20 flex items-center justify-between px-6 sm:px-10 py-4 border-b border-white/10 backdrop-blur-md bg-black/25">
+            {/* Left: Canopy Status Badge */}
+            <div className="flex items-center gap-2.5">
+              <span className="h-2 w-2 rounded-full bg-[#E2B93B] shadow-[0_0_8px_rgba(226,185,59,0.9)] animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-widest text-[#A6C48A] font-semibold">
+                Living Oral Canopy
               </span>
             </div>
 
-            {/* Right: Home, Know More, Search (Reference: Image 1 Navbar items) */}
-            <div className="flex items-center gap-6 sm:gap-10">
+            {/* Right: Stage Mode Switcher */}
+            <div className="flex items-center gap-1.5 bg-black/40 p-1 rounded-2xl border border-white/10 text-xs">
               <button
                 type="button"
                 onClick={() => setActiveStage("hero")}
-                className={`relative text-sm sm:text-base font-semibold transition ${
-                  activeStage === "hero" ? "text-[#F5F3E9]" : "text-[#F5F3E9]/65 hover:text-[#F5F3E9]"
+                className={`px-3 py-1.5 rounded-xl font-medium transition ${
+                  activeStage === "hero"
+                    ? "bg-[#1F5138] text-white shadow-sm font-semibold border border-[#A6C48A]/30"
+                    : "text-[#A6C48A]/75 hover:text-white"
                 }`}
               >
-                <span>Home</span>
-                {activeStage === "hero" && (
-                  <motion.span
-                    layoutId="inner-nav-gold"
-                    className="absolute -bottom-2 left-0 right-0 h-[2.5px] bg-[#E2B93B] rounded-full shadow-[0_0_8px_rgba(226,185,59,0.8)]"
-                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                  />
-                )}
+                Oral Sanctuary
               </button>
-
               <button
                 type="button"
                 onClick={() => setActiveStage("collective")}
-                className={`relative text-sm sm:text-base font-semibold transition ${
-                  activeStage === "collective" ? "text-[#F5F3E9]" : "text-[#F5F3E9]/65 hover:text-[#F5F3E9]"
+                className={`px-3 py-1.5 rounded-xl font-medium transition ${
+                  activeStage === "collective"
+                    ? "bg-[#1F5138] text-white shadow-sm font-semibold border border-[#A6C48A]/30"
+                    : "text-[#A6C48A]/75 hover:text-white"
                 }`}
               >
-                <span>Know More</span>
-                {activeStage === "collective" && (
-                  <motion.span
-                    layoutId="inner-nav-gold"
-                    className="absolute -bottom-2 left-0 right-0 h-[2.5px] bg-[#E2B93B] rounded-full shadow-[0_0_8px_rgba(226,185,59,0.8)]"
-                    transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                  />
-                )}
+                Community Collective
               </button>
-
-              <Link
-                href="/dictionary"
-                className="text-[#F5F3E9]/80 hover:text-white transition p-1"
-                title="Search dictionary"
-                aria-label="Search dictionary"
-              >
-                <Search className="h-4 w-4 sm:h-5 sm:w-5" />
-              </Link>
             </div>
           </div>
 

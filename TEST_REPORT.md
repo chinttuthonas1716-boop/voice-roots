@@ -105,3 +105,26 @@ All 27 live user-facing features were verified against the running server:
 - Archive persistence: **PASS**
 - Speaker consent withdrawal: **PASS**
 - System health, readiness & atomic backup: **PASS**
+
+---
+
+## 5. Professional Header Redesign & Responsive UX Verification (`scratch/verify_header_redesign.mjs`)
+
+> **Verification Date**: November 18, 2026  
+> **Test Harness**: Playwright Automated Browser Test Suite  
+> **Viewports Tested**: Desktop Large (1440x900), Mobile Phone (390x844)  
+> **Artifacts Saved**: `header_desktop_large_verified.png`, `header_studio_dropdown_verified.png`, `header_explore_dropdown_verified.png`, `header_governance_dropdown_verified.png`, `header_docs_dropdown_verified.png`, `header_search_modal_verified.png`, `header_language_selector_verified.png`, `header_sticky_scroll_verified.png`, `header_mobile_drawer_verified.png`
+
+| Checkpoint | Target Element | Assertion | Result | Evidence |
+| :--- | :--- | :--- | :---: | :--- |
+| **H1** | Botanical Brand Emblem | Visible, seed/soundwave SVG with ambient pulse beacon | **PASS** | `header_desktop_large_verified.png` |
+| **H2** | Studio Navigation Dropdown | Toggles Record Voice, Upload Audio, My Recordings with descriptions & status | **PASS** | `header_studio_dropdown_verified.png` |
+| **H3** | Explore Navigation Dropdown | Toggles Explore Languages, Dictionary, Digital Archives with active indicators | **PASS** | `header_explore_dropdown_verified.png` |
+| **H4** | Governance Dropdown | Toggles Language Registry, Elder Moderation, Verification Flow | **PASS** | `header_governance_dropdown_verified.png` |
+| **H5** | Docs & About Dropdown | Toggles How It Works, API Docs, Mission & Lore, Download Packages | **PASS** | `header_docs_dropdown_verified.png` |
+| **H6** | Global Search Modal | Cmd+K / Ctrl+K trigger, popular search chips, direct dictionary navigation | **PASS** | `header_search_modal_verified.png` |
+| **H7** | Multi-Language Selector | Native scripts (English, Telugu, Hindi, Tamil, Kannada, Malayalam) | **PASS** | `header_language_selector_verified.png` |
+| **H8** | Sticky Elevation on Scroll | Dynamic scroll detection, backdrop blur (`bg-[#071A13]/90`), subtle border | **PASS** | `header_sticky_scroll_verified.png` |
+| **H9** | Mobile Navigation Drawer | 4 categorized sections covering all 12 destinations, language grid, profile card | **PASS** | `header_mobile_drawer_verified.png` |
+| **H10** | TypeScript Typecheck | `npm run typecheck --prefix web` with zero compilation errors | **PASS** | `0 errors` |
+| **H11** | Next.js Production Build | 58 / 58 static routes compiled cleanly | **PASS** | `Exit code 0` |

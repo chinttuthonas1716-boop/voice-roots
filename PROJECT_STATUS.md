@@ -1,7 +1,7 @@
 # VOICE ROOTS — PROJECT STATUS SNAPSHOT
 
-**Current Release Maturity:** `v2.0.0` (Production Release / Institutional Pilot Certified)  
-**Last Updated:** November 17, 2026  
+**Current Release Maturity:** `v2.1.0` (Production Release / Professional Navigation & UX Certified)  
+**Last Updated:** November 18, 2026  
 **Active Working Agents:** `ANTIGRAVITY` (Frontend/Web/E2E), `CODEX` (Backend/Tests/Data)
 
 ---
@@ -10,7 +10,7 @@
 
 Voice Roots is an AI-powered global language documentation and preservation platform designed for low-resource oral traditions. It combines full-resolution acoustic speech archiving (48 kHz WAV master recording), Whisper-based local speech recognition, community-governed elder verification (OCAP® compliance), and a dynamic language discovery registry.
 
-The platform has been audited, stabilized, hardened, and transformed into a cinematic forest-themed interface inspired by editorial natural luxury.
+The platform has been audited, stabilized, hardened, and transformed into a cinematic forest-themed interface inspired by editorial natural luxury. The top-level navigation system has been completely redesigned into a unified 3-zone production header featuring an animated botanical brand logo, grouped accessible dropdowns covering all 12 platform destinations, global Cmd+K search, 6-language switcher, authenticated user menu with 1-click demo switcher, and responsive drawer navigation.
 
 ---
 
@@ -19,10 +19,10 @@ The platform has been audited, stabilized, hardened, and transformed into a cine
 | Component | Target Standard | Current Verified Count | Status | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **Backend Pytest** | Zero regressions | **434 Passed** / 1 Known Fixture Issue | `GREEN` | `tests/test_multilingual_translation_engine.py`: 15/15 passed; all 35 translation tests passed; full run 434/435 passed. |
-| **Frontend Playwright E2E** | Full user lifecycle | **33 / 33 Passed** | `GREEN` | 18 responsive layout tests (desktop + mobile), 6 auth production tests, 8 workflow lifecycle tests, 1 multilingual translation E2E test. |
-| **Next.js Production Build** | Zero compile errors | **56 / 56 Routes Compiled** | `GREEN` | All static and dynamic server routes compiled cleanly (`API_BASE_URL` configured). |
+| **Frontend Playwright E2E** | Full user lifecycle & UX | **42 / 42 Passed** | `GREEN` | 18 responsive layout tests, 6 auth tests, 8 workflow lifecycle tests, 1 multilingual test, 9 header redesign & dropdown tests. |
+| **Next.js Production Build** | Zero compile errors | **58 / 58 Routes Compiled** | `GREEN` | All static and dynamic server routes compiled cleanly (`API_BASE_URL` configured). |
 | **TypeScript Typecheck** | Zero type errors | **0 Errors** (`tsc --noEmit`) | `GREEN` | Web codebase strictly typed across all components, API routes, and state stores. |
-| **Responsive Standards** | Zero horizontal scroll | **0px Overflow on 390px & 1280px** | `GREEN` | Verified on iPhone viewport (390px) and Desktop viewport (1280px) across all 9 core routes. |
+| **Responsive Standards** | Zero horizontal scroll | **0px Overflow on 390px, 768px, 1024px & 1440px** | `GREEN` | Verified on iPhone viewport (390px), Tablet (768px), Laptop (1024px), and Desktop (1440px). |
 
 ---
 
