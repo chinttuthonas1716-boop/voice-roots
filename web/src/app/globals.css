@@ -332,13 +332,22 @@ body {
    SIDEBAR LAYOUT DESKTOP OFFSET (Zero-Overlap Guarantee)
    ========================================================================= */
 @media (min-width: 1024px) {
-  body.sidebar-expanded main {
+  body.sidebar-expanded main:not(.auth-main) {
     padding-left: 16rem !important; /* 256px */
     transition: padding-left 250ms cubic-bezier(0.23, 1, 0.32, 1);
   }
-  body.sidebar-collapsed main {
+  body.sidebar-collapsed main:not(.auth-main) {
     padding-left: 4.5rem !important; /* 72px */
     transition: padding-left 250ms cubic-bezier(0.23, 1, 0.32, 1);
   }
+}
+
+/* Dedicated Authentication Layout: Full-Screen Centered Zero-Sidebar Reset */
+body.auth-page main,
+body.auth-page .auth-main,
+main.auth-main {
+  padding-left: 0 !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }
 

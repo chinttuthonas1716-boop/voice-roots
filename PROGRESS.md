@@ -35,6 +35,14 @@
 
 ## Handoff Log
 
+- [2026-11-19] [ANTIGRAVITY] DONE: Created a polished, human-readable Microsoft Word version of the final academic report.
+  - VERIFIED:
+    1. Exported `VOICE_ROOTS_Final_Capstone_Report_Humanized.docx` from `FINAL_REPORT.md`.
+    2. Reopened the DOCX successfully with `python-docx`: 325 paragraphs, 2 tables, and 1 section.
+    3. Ran `unzip -t` against the DOCX archive; no archive errors were detected.
+  - NOT VERIFIED: Visual pagination and TOC rendering in Microsoft Word or LibreOffice were not tested.
+  - NEEDS FROM OTHER AGENT: none
+
 - [2026-10-12] [ANTIGRAVITY] DONE: Confirmed workspace rules were injected in the active session.
   - VERIFIED: The supplied active-session prompt contains both AGENTS.md and GEMINI.md rule blocks; Antigravity docs list both as auto-discovered workspace rules.
   - NOT VERIFIED: Browser visuals and translation behavior; commands were described, but no run output or screenshot was provided.
@@ -3337,4 +3345,51 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
     4. Playwright 6-Viewport Responsive Verification (`scratch/verify_unified_responsive.mjs`): 100% pass across 1440, 1280, 1024, 768, 430, and 375px. Zero horizontal overflow (`scrollWidth <= innerWidth`).
     5. E2E Audio Upload to Translation & Google Auth modal verified (`scratch/verify_dashboard_nav_audio_google.mjs`).
   - NOT VERIFIED: Production Google Cloud Console credentials (requires user to add Client ID & Secret in `.env.local`).
+  - NEEDS FROM OTHER AGENT: none.
+
+- [2026-11-19] [ANTIGRAVITY] DONE: Dedicated Authentication Layout, Auth Page UI Repair, and 6-Viewport Responsive Verification.
+  - Root Cause Analysis:
+    - `web/src/app/globals.css` applied `body.sidebar-expanded main { padding-left: 16rem !important; }` globally to every `<main>` element on desktop (>=1024px).
+    - When `LoginPage` had `<main className="max-w-md ...">`, 256px of padding was shoved inside the 448px container, crushing the card down to 192px and causing severe text/button overlap.
+    - `Navbar` was also erroneously rendering the application sidebar on authentication routes.
+  - Fixes & Implementations:
+    1. Dedicated Full-Screen Auth Layout (`web/src/components/auth/AuthLayout.tsx`):
+       - Full-screen centered layout with atmospheric forest lighting and compact brand header.
+       - Completely strips the sidebar and global header on auth pages (`/login`, `/signup`, `/forgot-password`, `/verify-email`, `/auth/*`).
+       - Excludes `.auth-main` from desktop sidebar padding in `globals.css` (`main:not(.auth-main)` and `body.auth-page main { padding-left: 0 !important; }`).
+       - Responsive card width locked to 420–480px on desktop, scaling to full available width with safe padding on mobile.
+    2. Login Card Redesign (`web/src/app/login/page.tsx`):
+       - Generous input height (48–52px) with readable font sizes and floating/integrated icons.
+       - Full-width Sign In button with `Loader2` spinner.
+       - Full-width Continue with Google button with multicolor SVG logo and genuine OAuth triggering.
+       - Resolved overlap between "Remember me" and "Forgot password" with proper flex row spacing.
+       - Clean QA & Evaluation quick role switcher preserved below the card.
+    3. Applied Design System to Related Pages:
+       - `web/src/app/signup/page.tsx`: Full registration workflow with 48–52px inputs, OCAP consent checkbox, role selector, and Google sign-up.
+       - `web/src/app/forgot-password/page.tsx`: 2-step token request and reset password workflow in consistent 480px card.
+       - `web/src/app/verify-email/page.tsx`: Verification token submission and token generation in consistent 480px card.
+       - `web/src/app/auth/callback/google/page.tsx`: Centered validation and redirect card.
+  - Files touched:
+    - `web/src/components/auth/AuthLayout.tsx` (new)
+    - `web/src/app/globals.css`
+    - `web/src/components/ui/Navbar.tsx`
+    - `web/src/app/login/page.tsx`
+    - `web/src/app/signup/page.tsx`
+    - `web/src/app/forgot-password/page.tsx`
+    - `web/src/app/verify-email/page.tsx`
+    - `web/src/app/auth/callback/google/page.tsx`
+    - `scratch/verify_auth_ui.mjs`
+    - `PROGRESS.md`
+  - VERIFIED:
+    1. Next.js Typecheck: `npm run typecheck --prefix web` passed with 0 errors.
+    2. Next.js Production Build: Compiled all 61/61 static and dynamic routes cleanly.
+    3. Playwright 6-Viewport Responsive Verification (`scratch/verify_auth_ui.mjs`):
+       - 1440x900 (Desktop Wide): sidebarVisible: false, cardWidth: 480px, inputHeight: 50px, overflow: 0px, overlap: PASS
+       - 1280x800 (Laptop): sidebarVisible: false, cardWidth: 480px, inputHeight: 50px, overflow: 0px, overlap: PASS
+       - 1024x768 (Tablet Landscape): sidebarVisible: false, cardWidth: 480px, inputHeight: 50px, overflow: 0px, overlap: PASS
+       - 768x1024 (Tablet Portrait): sidebarVisible: false, cardWidth: 480px, inputHeight: 50px, overflow: 0px, overlap: PASS
+       - 430x932 (Mobile Large): sidebarVisible: false, cardWidth: 406px, inputHeight: 48px, overflow: 0px, overlap: PASS
+       - 375x667 (Mobile Standard): sidebarVisible: false, cardWidth: 351px, inputHeight: 48px, overflow: 0px, overlap: PASS
+    4. Backend Security & RBAC Unit Tests: 24/24 tests passed in 13.05s (`pytest tests/test_authentication_and_rbac.py tests/test_t1_6_security_basics.py tests/test_milestone22_security_hardening.py`).
+  - NOT VERIFIED: Live Google Cloud OAuth production client secret (requires user credentials in `.env.local`).
   - NEEDS FROM OTHER AGENT: none.

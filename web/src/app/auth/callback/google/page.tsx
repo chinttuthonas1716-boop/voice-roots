@@ -3,8 +3,8 @@
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ShieldCheck, AlertCircle } from "lucide-react";
-import { Navbar } from "@/components/ui/Navbar";
+import { ShieldCheck, AlertCircle, Loader2 } from "lucide-react";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { saveActiveUser, type UserProfile } from "@/lib/auth";
 
 function GoogleAuthCallbackContent() {
@@ -54,40 +54,40 @@ function GoogleAuthCallbackContent() {
   }, [searchParams, router]);
 
   return (
-    <div className="w-full max-w-md p-6 sm:p-8 rounded-3xl bg-[#102B20]/90 border border-[#A6C48A]/30 backdrop-blur-xl text-center space-y-5 shadow-2xl">
+    <div className="w-full bg-[#FBF9F1] text-[#102B20] rounded-3xl p-7 sm:p-9 shadow-[0_25px_65px_-12px_rgba(0,0,0,0.85)] border border-[#A6C48A]/50 text-center space-y-5">
       {loading ? (
-        <div className="space-y-4">
-          <div className="h-12 w-12 mx-auto rounded-full border-3 border-[#A6C48A] border-t-transparent animate-spin" />
-          <h2 className="text-lg font-bold text-[#F5F3E9]">Verifying Google Authentication</h2>
-          <p className="text-xs text-[#DCE9D7]/75">
+        <div className="space-y-4 py-4">
+          <div className="h-12 w-12 mx-auto rounded-full border-3 border-[#1F5138] border-t-transparent animate-spin" />
+          <h2 className="text-xl font-bold text-[#102B20]">Verifying Google Authentication</h2>
+          <p className="text-xs sm:text-sm text-[#477A50] leading-relaxed">
             Securely validating session and OCAP identity credentials...
           </p>
         </div>
       ) : error ? (
-        <div className="space-y-4">
-          <div className="h-12 w-12 mx-auto rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-400 flex items-center justify-center">
+        <div className="space-y-4 py-2">
+          <div className="h-12 w-12 mx-auto rounded-2xl bg-rose-950/20 border border-rose-500/40 text-rose-600 flex items-center justify-center">
             <AlertCircle className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-[#F5F3E9]">Authentication Notice</h2>
-          <p className="text-xs text-rose-200/90 leading-relaxed bg-rose-950/30 p-3 rounded-xl border border-rose-500/20">
+          <h2 className="text-xl font-bold text-[#102B20]">Authentication Notice</h2>
+          <p className="text-xs sm:text-sm text-rose-900 leading-relaxed bg-rose-50 p-3.5 rounded-xl border border-rose-200">
             {error}
           </p>
           <div className="pt-2">
             <Link
               href="/login"
-              className="inline-block px-5 py-2.5 rounded-full bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-semibold border border-[#A6C48A]/40 transition"
+              className="inline-block px-6 py-3 rounded-xl bg-[#102B20] hover:bg-[#1F5138] text-[#F5F3E9] text-xs sm:text-sm font-bold shadow-md transition"
             >
               Return to Sign In
             </Link>
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="h-12 w-12 mx-auto rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 flex items-center justify-center">
+        <div className="space-y-3 py-4">
+          <div className="h-12 w-12 mx-auto rounded-2xl bg-[#1F5138]/15 border border-[#1F5138]/20 text-[#1F5138] flex items-center justify-center">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-[#F5F3E9]">Authentication Complete</h2>
-          <p className="text-xs text-emerald-200/90">Redirecting to your dashboard...</p>
+          <h2 className="text-xl font-bold text-[#102B20]">Authentication Complete</h2>
+          <p className="text-xs sm:text-sm text-[#477A50]">Redirecting to your dashboard...</p>
         </div>
       )}
     </div>
@@ -96,18 +96,17 @@ function GoogleAuthCallbackContent() {
 
 export default function GoogleAuthCallbackPage() {
   return (
-    <div className="min-h-screen pb-24 pt-20 flex flex-col items-center justify-center px-4">
-      <Navbar />
+    <AuthLayout>
       <Suspense
         fallback={
-          <div className="w-full max-w-md p-8 rounded-3xl bg-[#102B20]/90 border border-[#A6C48A]/30 text-center space-y-3">
-            <div className="h-10 w-10 mx-auto rounded-full border-2 border-[#A6C48A] border-t-transparent animate-spin" />
-            <p className="text-xs text-[#A6C48A]">Loading authentication status...</p>
+          <div className="w-full bg-[#FBF9F1] p-8 rounded-3xl border border-[#A6C48A]/50 text-center space-y-3">
+            <div className="h-10 w-10 mx-auto rounded-full border-2 border-[#1F5138] border-t-transparent animate-spin" />
+            <p className="text-xs text-[#1F5138]">Loading authentication status...</p>
           </div>
         }
       >
         <GoogleAuthCallbackContent />
       </Suspense>
-    </div>
+    </AuthLayout>
   );
 }

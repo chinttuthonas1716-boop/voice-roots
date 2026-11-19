@@ -47,13 +47,34 @@ export function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
+  const isAuthRoute =
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/verify-email" ||
+    pathname?.startsWith("/auth/");
+
+  // On dedicated authentication routes, strip sidebar body classes
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      if (isAuthRoute) {
+        document.body.classList.remove("sidebar-expanded");
+        document.body.classList.remove("sidebar-collapsed");
+        document.body.classList.add("auth-page");
+      } else {
+        document.body.classList.remove("auth-page");
+      }
+    }
+  }, [isAuthRoute]);
+
   useEffect(() => {
     setUser(getCurrentUser());
   }, [pathname]);
 
   // Sync sidebar state from localStorage and set body class for desktop offset
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (typeof window !== "undefined" && !isAuthRoute) {
       const saved = localStorage.getItem("vr_sidebar_collapsed");
       const collapsed = saved === "true";
       setIsSidebarCollapsed(collapsed);
@@ -65,7 +86,7 @@ export function Navbar() {
         document.body.classList.remove("sidebar-collapsed");
       }
     }
-  }, []);
+  }, [isAuthRoute]);
 
   const handleToggleSidebarCollapse = () => {
     setIsSidebarCollapsed((prev) => {
@@ -84,6 +105,7 @@ export function Navbar() {
 
   // Handle scroll state for sticky header elevation
   useEffect(() => {
+    if (isAuthRoute) return;
     function handleScroll() {
       if (window.scrollY > 15) {
         setIsScrolled(true);
@@ -94,7 +116,12 @@ export function Navbar() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [isAuthRoute]);
+
+  // Dedicated auth layout owns its own header & presentation (no sidebar)
+  if (isAuthRoute) {
+    return null;
+  }
 
   const isReviewer = user?.role === "reviewer" || user?.role === "admin" || user?.verifiedElder;
   const currentTitle = getPageTitle(pathname);
