@@ -9,7 +9,10 @@ export async function GET(request: NextRequest) {
   const error = reqUrl.searchParams.get("error");
   const errorDescription = reqUrl.searchParams.get("error_description");
 
-  const origin = reqUrl.origin;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || reqUrl.host;
+  const proto = request.headers.get("x-forwarded-proto") || (reqUrl.protocol ? reqUrl.protocol.replace(":", "") : "http");
+  const cleanHost = host.startsWith("0.0.0.0") ? host.replace("0.0.0.0", "localhost") : host;
+  const origin = `${proto}://${cleanHost}`;
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${origin}/api/auth/callback/google`;
 
   // 1. Handle user cancellation or provider error

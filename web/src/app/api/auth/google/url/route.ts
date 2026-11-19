@@ -4,7 +4,10 @@ import crypto from "crypto";
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID || process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const reqUrl = new URL(request.url);
-  const origin = reqUrl.origin;
+  const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || reqUrl.host;
+  const proto = request.headers.get("x-forwarded-proto") || (reqUrl.protocol ? reqUrl.protocol.replace(":", "") : "http");
+  const cleanHost = host.startsWith("0.0.0.0") ? host.replace("0.0.0.0", "localhost") : host;
+  const origin = `${proto}://${cleanHost}`;
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${origin}/api/auth/callback/google`;
 
   if (!clientId || clientId.trim() === "" || clientId === "your-google-client-id.apps.googleusercontent.com") {

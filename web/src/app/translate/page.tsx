@@ -444,7 +444,10 @@ export default function TranslatePage() {
       const pollTimer = setInterval(async () => {
         attempts++;
         try {
-          const statusResp = await fetch(`/api/v1/transcripts/${uploadData.id}`);
+          let statusResp = await fetch(`/api/transcripts/${uploadData.id}`);
+          if (!statusResp.ok) {
+            statusResp = await fetch(`/api/v1/transcriptions/${uploadData.id}`);
+          }
           if (statusResp.ok) {
             const statusData = await statusResp.json();
             if (statusData.transcription_status === "completed" && statusData.transcript_text) {
