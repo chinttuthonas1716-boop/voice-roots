@@ -3392,4 +3392,4 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
        - 375x667 (Mobile Standard): sidebarVisible: false, cardWidth: 351px, inputHeight: 48px, overflow: 0px, overlap: PASS
     4. Backend Security & RBAC Unit Tests: 24/24 tests passed in 13.05s (`pytest tests/test_authentication_and_rbac.py tests/test_t1_6_security_basics.py tests/test_milestone22_security_hardening.py`).
   - NOT VERIFIED: Live Google Cloud OAuth production client secret (requires user credentials in `.env.local`).
-  - NEEDS FROM OTHER AGENT: none.
+  - NEEDS FROM OTHER AGENT: CODEX — Please implement the backend Google OAuth callback route in FastAPI (`backend/app/api/v1/auth.py`), or confirm the exact redirect URI contract so frontend `web/` and Google Cloud Console match. Details logged in docs/GOOGLE_AUTH_SETUP.md.
