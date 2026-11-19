@@ -10,7 +10,7 @@ import { Navbar } from "@/components/ui/Navbar";
 import {
   getCurrentUser,
   loginUserAsync,
-  loginWithGoogle,
+  getGoogleAuthUrl,
   loginAsGuest,
   logoutUser,
   type UserProfile,
@@ -28,11 +28,22 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [googleSetupModal, setGoogleSetupModal] = useState<any | null>(null);
 
   useEffect(() => {
     const user = getCurrentUser();
     if (user) {
       setCurrentUser(user);
+    }
+
+    // Check for callback error/message in query parameters
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlError = params.get("error");
+      const urlMsg = params.get("message");
+      if (urlError || urlMsg) {
+        setError(urlMsg || urlError || "Authentication error occurred.");
+      }
     }
   }, []);
 
@@ -77,17 +88,23 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleSignIn = () => {
+  const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const user = loginWithGoogle();
-      setCurrentUser(user);
-      setMessage(`Signed in successfully as ${user.name}!`);
-      const target = getRedirectPathForRole(user.role);
-      setTimeout(() => router.push(target), 600);
+      const res = await getGoogleAuthUrl();
+      if (res.configured && res.url) {
+        // Genuine OAuth configured: redirect to official Google consent screen
+        window.location.href = res.url;
+      } else {
+        // Honest configuration modal: Show real setup instructions rather than faking
+        setGoogleSetupModal(res.setupInstructions || {
+          documentation: "/docs/GOOGLE_AUTH_SETUP.md",
+          requiredVariables: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+        });
+      }
     } catch (err: any) {
-      setError(err?.message || "Google sign-in failed.");
+      setError(err?.message || "Failed to initiate Google authentication.");
     } finally {
       setIsLoading(false);
     }
@@ -379,6 +396,60 @@ export default function LoginPage() {
           </div>
         </div>
       </main>
+
+      {/* Google OAuth Configuration Modal (Honest UX when credentials are unset) */}
+      {googleSetupModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-[#0B2118] border border-[#A6C48A]/40 text-left shadow-2xl space-y-4 text-[#F5F3E9]">
+            <div className="flex items-center gap-3 border-b border-[#A6C48A]/20 pb-3">
+              <div className="h-10 w-10 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#F5F3E9]">Google OAuth 2.0 Setup Required</h3>
+                <p className="text-xs text-[#A6C48A]">Customary Sovereign Identity Verification (OCAP)</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#DCE9D7]/85 leading-relaxed">
+              To ensure data sovereignty and prevent unauthorized access, Voice Roots requires authentic Google OAuth credentials. Simulated or synthetic logins are strictly disabled.
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[#071A13] border border-[#A6C48A]/25 space-y-2 text-xs">
+              <span className="font-bold text-[#A6C48A] block">Configuration Instructions:</span>
+              <ol className="list-decimal list-inside space-y-1 text-[#DCE9D7]/80 text-[11px]">
+                <li>Create an OAuth Web App in Google Cloud Console.</li>
+                <li>Add your origin to Authorized JavaScript Origins.</li>
+                <li>Set Authorized Redirect URI to:</li>
+              </ol>
+              <div className="p-2 rounded bg-black/60 font-mono text-[10px] text-[#A6C48A] break-all select-all border border-[#A6C48A]/20">
+                {googleSetupModal.configuredRedirectUri || `${typeof window !== "undefined" ? window.location.origin : ""}/api/auth/callback/google`}
+              </div>
+              <p className="text-[10px] text-[#DCE9D7]/60">
+                Set <code className="text-[#A6C48A]">GOOGLE_CLIENT_ID</code> and <code className="text-[#A6C48A]">GOOGLE_CLIENT_SECRET</code> in your environment variables.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <a
+                href="/docs/GOOGLE_AUTH_SETUP.md"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-[#A6C48A] hover:underline font-semibold"
+              >
+                Read Setup Guide →
+              </a>
+              <button
+                type="button"
+                onClick={() => setGoogleSetupModal(null)}
+                className="px-5 py-2 rounded-full bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-bold border border-[#A6C48A]/40 transition"
+              >
+                Close Notice
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

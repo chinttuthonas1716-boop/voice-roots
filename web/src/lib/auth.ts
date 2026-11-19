@@ -144,14 +144,28 @@ const AUTH_STORAGE_KEY = "voice_roots_active_user";
 const REGISTERED_USERS_KEY = "voice_roots_registered_users";
 
 /**
- * Get active user from browser storage
+ * Get active user from browser storage or verified session cookies
  */
 export function getCurrentUser(): UserProfile | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw);
+    if (raw) return JSON.parse(raw);
+
+    // Cookie fallback (e.g. from server-side Google OAuth callback redirect)
+    if (typeof document !== "undefined" && document.cookie) {
+      const match = document.cookie.match(/(?:^|;\s*)vr_user=([^;]+)/);
+      if (match && match[1]) {
+        try {
+          const user: UserProfile = JSON.parse(decodeURIComponent(match[1]));
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+          return user;
+        } catch {
+          // ignore corrupted cookie
+        }
+      }
+    }
+    return null;
   } catch {
     return null;
   }
@@ -172,30 +186,44 @@ export function getAllUsers(): UserProfile[] {
 }
 
 /**
- * Sign in using Google OAuth simulation
+ * Real Google OAuth 2.0 Flow:
+ * Fetches the authenticated Google authorization URL with CSRF protection.
+ * If credentials are not configured, returns setup instructions rather than faking login.
  */
-export function loginWithGoogle(): UserProfile {
-  const googleUser: UserProfile = {
-    id: "usr_google_" + Date.now().toString(36),
-    name: "Cultural Contributor (Google)",
-    email: "contributor@gmail.com",
-    role: "contributor",
-    roleTitle: ROLE_DEFINITIONS.contributor.title,
-    clanOrCommunity: "Community Oral Circle",
-    location: "Deccan Plateau",
-    languages: ["Telugu (తెలుగు)", "English", "Hindi (हिन्दी)"],
-    verifiedElder: false,
-    contributionsCount: 3,
-    memberSince: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
-    bio: "Authenticated via Google Single Sign-On for Voice Roots preservation.",
-    avatarInitials: "GG",
-    token: `vr_tok_google_${Math.random().toString(36).substring(2, 10)}`,
+export async function getGoogleAuthUrl(): Promise<{
+  configured: boolean;
+  url?: string;
+  error?: string;
+  setupInstructions?: {
+    documentation: string;
+    requiredVariables: string[];
+    configuredRedirectUri: string;
+    step1: string;
+    step2: string;
+    step3: string;
+    step4: string;
   };
-
-  if (typeof window !== "undefined") {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(googleUser));
+}> {
+  try {
+    const res = await fetch("/api/auth/google/url");
+    const data = await res.json();
+    return data;
+  } catch {
+    return {
+      configured: false,
+      error: "Google authentication service temporarily unreachable.",
+    };
   }
-  return googleUser;
+}
+
+/**
+ * Legacy synchronous stub: Deprecated in favor of getGoogleAuthUrl().
+ * Throws explicit configuration requirement error to prevent fake credentials.
+ */
+export function loginWithGoogle(): never {
+  throw new Error(
+    "Google OAuth 2.0 configuration required. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Fake credentials are strictly disabled."
+  );
 }
 
 /**
@@ -374,13 +402,15 @@ export function updateUserProfile(updates: Partial<UserProfile>): UserProfile {
 }
 
 /**
- * Log out
+ * Log out and revoke active sessions
  */
 export function logoutUser(): void {
   if (typeof window !== "undefined") {
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
       document.cookie = "vr_token=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "vr_user=; path=/; max-age=0; SameSite=Lax";
+      document.cookie = "vr_session=; path=/; max-age=0; SameSite=Lax";
       window.dispatchEvent(new CustomEvent("vr-auth-changed", { detail: null }));
     } catch {
       // ignore

@@ -293,7 +293,52 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // --- Provider D: Transparent Diagnostic Response when credentials are not configured ---
+    // --- Provider D: Local Offline Whisper ASR Engine ---
+    try {
+      const fs = await import("fs");
+      const path = await import("path");
+      const { execFile } = await import("child_process");
+      const util = await import("util");
+      const execFileAsync = util.promisify(execFile);
+
+      const tempAudioPath = path.join("/tmp", `vr_asr_${requestId}.wav`);
+      await fs.promises.writeFile(tempAudioPath, buffer);
+
+      const scriptPath = path.resolve("./scripts/local_asr.py");
+      const scriptFallback = path.resolve("./web/scripts/local_asr.py");
+      const chosenScript = fs.existsSync(scriptPath) ? scriptPath : scriptFallback;
+
+      if (fs.existsSync(chosenScript)) {
+        const { stdout } = await execFileAsync("python3", [chosenScript, tempAudioPath, requestedLang], {
+          timeout: 45000,
+        });
+
+        // Clean up temp file
+        await fs.promises.unlink(tempAudioPath).catch(() => {});
+
+        const parsed = JSON.parse(stdout.trim());
+        if (parsed.success && parsed.transcript) {
+          const detected = detectScriptAndLanguage(parsed.transcript);
+          return NextResponse.json({
+            success: true,
+            transcript: parsed.transcript,
+            language: requestedLang,
+            detectedLanguage: detected.code,
+            detectedLanguageName: detected.name,
+            detectedScript: detected.script,
+            detectedConfidence: detected.confidence,
+            provider: "Local-Whisper-Base",
+            model: "whisper-base-local",
+            durationMs: Date.now() - startTime,
+            fileName: file.name,
+          });
+        }
+      }
+    } catch (localErr) {
+      // Local Whisper unavailable; fall through to diagnostic response
+    }
+
+    // --- Provider E: Transparent Diagnostic Response when credentials are not configured ---
     // We NEVER return fake transcripts or pretended success.
     console.log(
       JSON.stringify({

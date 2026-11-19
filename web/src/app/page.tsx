@@ -33,7 +33,7 @@ import {
 import { Navbar } from "@/components/ui/Navbar";
 import { LanguageDiscoveryArchitecture } from "@/components/ui/LanguageDiscoveryArchitecture";
 import { getUserRecordings, type StoredVoiceRecord } from "@/lib/storage";
-import { registerUser, loginUser, loginWithGoogle, loginAsGuest, getCurrentUser, type UserProfile } from "@/lib/auth";
+import { registerUser, loginUser, getGoogleAuthUrl, loginAsGuest, getCurrentUser, type UserProfile } from "@/lib/auth";
 
 export default function HomePage() {
   const router = useRouter();
@@ -164,15 +164,18 @@ export default function HomePage() {
     }
   };
 
-  const handleGoogleAuth = () => {
+  const handleGoogleAuth = async () => {
     setAuthLoading(true);
+    setAuthError(null);
     try {
-      const user = loginWithGoogle();
-      setCurrentUser(user);
-      setAuthMessage("Signed in with Google.");
-      setTimeout(() => router.push("/dashboard"), 800);
+      const res = await getGoogleAuthUrl();
+      if (res.configured && res.url) {
+        window.location.href = res.url;
+      } else {
+        router.push("/login?error=google_setup_required&message=Google+OAuth+credentials+must+be+configured+in+environment.+See+setup+instructions.");
+      }
     } catch {
-      setAuthError("Google sign-in unavailable in demo mode.");
+      setAuthError("Google sign-in service temporarily unavailable.");
     } finally {
       setAuthLoading(false);
     }

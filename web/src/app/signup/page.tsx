@@ -7,7 +7,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Mail, Lock, Eye, EyeOff, ShieldCheck, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { Navbar } from "@/components/ui/Navbar";
-import { registerUserAsync, loginWithGoogle, type UserRole } from "@/lib/auth";
+import { registerUserAsync, getGoogleAuthUrl, type UserRole } from "@/lib/auth";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -22,6 +22,7 @@ export default function SignUpPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
+  const [googleSetupModal, setGoogleSetupModal] = useState<any | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,17 +83,21 @@ export default function SignUpPage() {
     }
   };
 
-  const handleGoogleSignUp = () => {
+  const handleGoogleSignUp = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const user = loginWithGoogle();
-      setSuccessNotice(`Account created successfully! Welcome to Voice Roots, ${user.name}.`);
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 700);
+      const res = await getGoogleAuthUrl();
+      if (res.configured && res.url) {
+        window.location.href = res.url;
+      } else {
+        setGoogleSetupModal(res.setupInstructions || {
+          documentation: "/docs/GOOGLE_AUTH_SETUP.md",
+          requiredVariables: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+        });
+      }
     } catch (err: any) {
-      setError(err?.message || "Google sign-up failed.");
+      setError(err?.message || "Failed to initiate Google authentication.");
     } finally {
       setIsLoading(false);
     }
@@ -361,6 +366,60 @@ export default function SignUpPage() {
           </div>
         </div>
       </main>
+
+      {/* Google OAuth Configuration Modal */}
+      {googleSetupModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-[#0B2118] border border-[#A6C48A]/40 text-left shadow-2xl space-y-4 text-[#F5F3E9]">
+            <div className="flex items-center gap-3 border-b border-[#A6C48A]/20 pb-3">
+              <div className="h-10 w-10 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#F5F3E9]">Google Identity Setup Required</h3>
+                <p className="text-xs text-[#A6C48A]">Customary Sovereign Identity Verification (OCAP)</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-[#DCE9D7]/85 leading-relaxed">
+              To guarantee community sovereignty and authentic credentialing, Voice Roots connects with official Google OAuth 2.0 endpoints. Simulated accounts are strictly disabled.
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[#071A13] border border-[#A6C48A]/25 space-y-2 text-xs">
+              <span className="font-bold text-[#A6C48A] block">Configuration Instructions:</span>
+              <ol className="list-decimal list-inside space-y-1 text-[#DCE9D7]/80 text-[11px]">
+                <li>Create an OAuth Web Client in Google Cloud Console.</li>
+                <li>Add your origin to Authorized JavaScript Origins.</li>
+                <li>Set Authorized Redirect URI to:</li>
+              </ol>
+              <div className="p-2 rounded bg-black/60 font-mono text-[10px] text-[#A6C48A] break-all select-all border border-[#A6C48A]/20">
+                {googleSetupModal.configuredRedirectUri || `${typeof window !== "undefined" ? window.location.origin : ""}/api/auth/callback/google`}
+              </div>
+              <p className="text-[10px] text-[#DCE9D7]/60">
+                Configure <code className="text-[#A6C48A]">GOOGLE_CLIENT_ID</code> and <code className="text-[#A6C48A]">GOOGLE_CLIENT_SECRET</code> in your deployment environment variables.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <a
+                href="/docs/GOOGLE_AUTH_SETUP.md"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-[#A6C48A] hover:underline font-semibold"
+              >
+                Read Setup Guide →
+              </a>
+              <button
+                type="button"
+                onClick={() => setGoogleSetupModal(null)}
+                className="px-5 py-2 rounded-full bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-bold border border-[#A6C48A]/40 transition"
+              >
+                Close Notice
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

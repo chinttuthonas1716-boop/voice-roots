@@ -175,78 +175,68 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {/* Dashboard Main Grid: Responsive Sidebar + Content Area */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-          
-          {/* =========================================================================
-             RESPONSIVE SIDEBAR NAVIGATION (Section 5 Requirement)
-             ========================================================================= */}
-          <aside className="md:col-span-3 w-full space-y-4">
-            {/* Desktop & Tablet Sidebar Card */}
-            <div className="forest-glass-panel p-3 rounded-3xl border border-[#A6C48A]/20 bg-[#102B20]/70 backdrop-blur-xl space-y-1">
-              <span className="block px-3 py-2 text-[10px] font-extrabold text-[#A6C48A] uppercase tracking-wider">
-                Platform Navigation
-              </span>
+        {/* Dashboard Sub-View Tab Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A6C48A]/20 pb-3">
+          <div className="flex flex-wrap items-center gap-1.5 bg-[#0B2118]/80 p-1.5 rounded-2xl border border-[#A6C48A]/20">
+            <button
+              type="button"
+              onClick={() => setActiveTab("overview")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === "overview"
+                  ? "bg-[#1F5138] text-[#F5F3E9] shadow-md border border-[#A6C48A]/40"
+                  : "text-[#DCE9D7]/75 hover:text-white"
+              }`}
+            >
+              <LayoutDashboard className="w-3.5 h-3.5 text-[#A6C48A]" />
+              <span>Overview</span>
+            </button>
 
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive = activeTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-left ${
-                      isActive
-                        ? "bg-[#1F5138] text-[#F5F3E9] border border-[#A6C48A]/40 shadow-md font-bold"
-                        : "text-[#DCE9D7]/75 hover:bg-[#163B2C]/50 hover:text-white"
-                    }`}
-                  >
-                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-[#A6C48A]" : "text-[#DCE9D7]/60"}`} />
-                    <span className="truncate">{item.label}</span>
-                    {item.id === "recordings" && recordings.length > 0 && (
-                      <span className="ml-auto px-2 py-0.5 rounded-full text-[10px] bg-[#071A13]/60 text-[#A6C48A] border border-[#A6C48A]/20">
-                        {recordings.length}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Offline Sync State Card */}
-            <div className="forest-glass-panel p-4 rounded-3xl border border-[#A6C48A]/20 bg-[#102B20]/60 backdrop-blur-xl space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-[#A6C48A]">
-                <div className="flex items-center gap-1.5">
-                  <HardDrive className="w-3.5 h-3.5" />
-                  <span>Offline Storage</span>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
-                  PWA Active
+            <button
+              type="button"
+              onClick={() => setActiveTab("recordings")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === "recordings"
+                  ? "bg-[#1F5138] text-[#F5F3E9] shadow-md border border-[#A6C48A]/40"
+                  : "text-[#DCE9D7]/75 hover:text-white"
+              }`}
+            >
+              <FileAudio className="w-3.5 h-3.5 text-[#A6C48A]" />
+              <span>My Recordings</span>
+              {recordings.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#071A13] text-[#A6C48A] border border-[#A6C48A]/30">
+                  {recordings.length}
                 </span>
-              </div>
-              <p className="text-[11px] text-[#DCE9D7]/75 leading-relaxed">
-                IndexedDB offline cache holds {recordings.length} master audio captures.
-              </p>
-              {pendingCount > 0 && (
-                <div className="flex items-center justify-between text-[11px] font-semibold text-amber-300 pt-1 border-t border-white/10">
-                  <span>{pendingCount} item{pendingCount > 1 ? "s" : ""} pending sync</span>
-                  <button
-                    type="button"
-                    onClick={triggerSync}
-                    className="text-xs underline text-[#A6C48A] hover:text-white"
-                  >
-                    Sync now
-                  </button>
-                </div>
               )}
-            </div>
-          </aside>
+            </button>
 
-          {/* =========================================================================
-             MAIN CONTENT WORKSPACE
-             ========================================================================= */}
-          <div className="md:col-span-9 w-full space-y-6">
+            <button
+              type="button"
+              onClick={() => setActiveTab("record")}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                activeTab === "record"
+                  ? "bg-[#1F5138] text-[#F5F3E9] shadow-md border border-[#A6C48A]/40"
+                  : "text-[#DCE9D7]/75 hover:text-white"
+              }`}
+            >
+              <Mic className="w-3.5 h-3.5 text-[#A6C48A]" />
+              <span>Record Voice</span>
+            </button>
+          </div>
+
+          {/* Quick Offline PWA Status Badge */}
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#A6C48A] bg-[#0B2118]/60 px-3 py-1.5 rounded-xl border border-[#A6C48A]/20">
+            <HardDrive className="w-4 h-4 text-[#E2B93B]" />
+            <span>Offline Archive: {recordings.length} masters</span>
+            {pendingCount > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px]">
+                {pendingCount} pending sync
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Dashboard Content Workspace (Full Width) */}
+        <div className="w-full space-y-6">
 
             {/* 1. OVERVIEW TAB */}
             {activeTab === "overview" && (
@@ -839,7 +829,6 @@ export default function DashboardPage() {
             )}
 
           </div>
-        </div>
       </main>
     </div>
   );

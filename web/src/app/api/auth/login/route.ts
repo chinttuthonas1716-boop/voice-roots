@@ -19,32 +19,62 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { email, password, rememberMe = false, provider = "credentials" } = body;
 
-    // Google Sign-In Provider
+    // Google Sign-In Provider (Enforces genuine token verification; simulation disabled)
     if (provider === "google") {
-      const googleUser: UserProfile = {
-        id: "usr_google_" + Date.now().toString(36),
-        name: body.name || "Cultural Contributor (Google)",
-        email: email || "contributor@gmail.com",
+      const googleToken = body.id_token || body.credential || body.token;
+      if (!googleToken) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Google ID token required. Simulated authentication is disabled.",
+            documentation: "/docs/GOOGLE_AUTH_SETUP.md",
+          },
+          { status: 400 }
+        );
+      }
+      // If genuine token provided, verify with Google tokeninfo endpoint
+      const verifyResp = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(googleToken)}`
+      );
+      if (!verifyResp.ok) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Invalid or expired Google OAuth credential token.",
+          },
+          { status: 401 }
+        );
+      }
+      const verifiedPayload = await verifyResp.json();
+      const verifiedUser: UserProfile = {
+        id: `usr_google_${verifiedPayload.sub.substring(0, 12)}`,
+        name: verifiedPayload.name || verifiedPayload.email.split("@")[0],
+        email: verifiedPayload.email,
         role: "contributor",
         roleTitle: ROLE_DEFINITIONS.contributor.title,
         clanOrCommunity: "Community Oral Circle",
         location: "Global",
         languages: ["English"],
         verifiedElder: false,
-        contributionsCount: 3,
-        memberSince: "October 2026",
+        contributionsCount: 1,
+        memberSince: new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" }),
         bio: "Authenticated via Google Single Sign-On.",
-        avatarInitials: "GG",
-        token: `vr_tok_google_${Math.random().toString(36).substring(2, 10)}`,
+        avatarInitials: (verifiedPayload.name || "GG").slice(0, 2).toUpperCase(),
+        token: `vr_tok_google_${verifiedPayload.sub}`,
       };
 
       const response = NextResponse.json({
         success: true,
-        user: googleUser,
-        token: googleUser.token,
-        message: "Google Sign-In successful.",
+        user: verifiedUser,
+        token: verifiedUser.token,
+        message: "Google authentication verified successfully.",
       });
-      response.cookies.set("vr_token", googleUser.token, {
+      response.cookies.set("vr_token", verifiedUser.token, {
+        path: "/",
+        maxAge: 7 * 24 * 3600,
+        sameSite: "lax",
+      });
+      response.cookies.set("vr_user", JSON.stringify(verifiedUser), {
         path: "/",
         maxAge: 7 * 24 * 3600,
         sameSite: "lax",

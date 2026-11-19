@@ -18,6 +18,12 @@ import {
   Lock,
   Globe2,
   FileAudio,
+  Languages,
+  Copy,
+  CheckCircle2,
+  RefreshCw,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
 import { saveUserRecording, type StoredVoiceRecord } from "@/lib/storage";
 import { useAppLanguage } from "@/lib/languageContext";
@@ -97,6 +103,139 @@ export function SimpleVoiceWorkflow({ initialMode }: SimpleVoiceWorkflowProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [savedRecord, setSavedRecord] = useState<StoredVoiceRecord | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Audio Speech-to-Text Transcription & Multi-Language Translation State
+  const [showTranslateWorkspace, setShowTranslateWorkspace] = useState(true);
+  const [audioSourceLang, setAudioSourceLang] = useState<string>("auto");
+  const [targetTranslationLang, setTargetTranslationLang] = useState<string>("te");
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [transcriptionProgress, setTranscriptionProgress] = useState("");
+  const [transcribedText, setTranscribedText] = useState("");
+  const [asrModelUsed, setAsrModelUsed] = useState<string>("");
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [translatedOutput, setTranslatedOutput] = useState("");
+  const [translationModelUsed, setTranslationModelUsed] = useState<string>("");
+  const [translationReviewStatus, setTranslationReviewStatus] = useState<string>("");
+  const [translationError, setTranslationError] = useState<string | null>(null);
+  const [copiedTranscript, setCopiedTranscript] = useState(false);
+  const [copiedTranslation, setCopiedTranslation] = useState(false);
+  const [isPlayingTranslationTts, setIsPlayingTranslationTts] = useState(false);
+
+  const handleTranscribeAudio = async () => {
+    if (!audioBlob) {
+      setTranslationError("Please record or select an audio file first.");
+      return;
+    }
+    setIsTranscribing(true);
+    setTranslationError(null);
+    setTranscriptionProgress("Analyzing acoustic waveform with Whisper ASR...");
+
+    try {
+      const formData = new FormData();
+      formData.append("file", audioBlob, audioFileName || "master-audio.wav");
+      formData.append("language", audioSourceLang.toLowerCase());
+
+      const res = await fetch("/api/transcribe", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || "Speech recognition failed to extract spoken words.");
+      }
+
+      setTranscribedText(data.transcript || "");
+      setAsrModelUsed(data.model || "Whisper-Base Local");
+      setTranscriptionProgress("Speech successfully recognized. Review and edit transcript below.");
+    } catch (err: any) {
+      setTranslationError(err.message || "Speech transcription service currently unavailable.");
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const handleTranslateTranscript = async () => {
+    if (!transcribedText.trim()) {
+      setTranslationError("No transcript found. Please transcribe audio or type text to translate.");
+      return;
+    }
+
+    setIsTranslating(true);
+    setTranslationError(null);
+
+    try {
+      const sourceLangCode = (audioSourceLang || "auto").toLowerCase();
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: transcribedText.trim(),
+          source_language: sourceLangCode,
+          target_language: targetTranslationLang,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || data.detail || "Translation service error.");
+      }
+
+      const text = data.translated_text || data.translation || "";
+      setTranslatedOutput(text);
+      setTranslationModelUsed(data.model || "IndicTrans2-1B-Multi-Instruct");
+      setTranslationReviewStatus(data.review_status || "unreviewed_draft");
+    } catch (err: any) {
+      setTranslationError(err.message || "Translation could not be completed for this language pair.");
+    } finally {
+      setIsTranslating(false);
+    }
+  };
+
+  const handleCopyText = (text: string, type: "transcript" | "translation") => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    if (type === "transcript") {
+      setCopiedTranscript(true);
+      setTimeout(() => setCopiedTranscript(false), 2000);
+    } else {
+      setCopiedTranslation(true);
+      setTimeout(() => setCopiedTranslation(false), 2000);
+    }
+  };
+
+  const handlePlayTts = (text: string, langCode: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (isPlayingTranslationTts) {
+      window.speechSynthesis.cancel();
+      setIsPlayingTranslationTts(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const langMap: Record<string, string> = {
+      te: "te-IN",
+      hi: "hi-IN",
+      en: "en-US",
+      ta: "ta-IN",
+      kn: "kn-IN",
+      ml: "ml-IN",
+      mr: "mr-IN",
+      bn: "bn-IN",
+      gon: "te-IN",
+      koy: "te-IN",
+      lam: "te-IN",
+      sat: "hi-IN",
+    };
+    utterance.lang = langMap[langCode] || "en-US";
+    utterance.rate = 0.95;
+    utterance.onend = () => setIsPlayingTranslationTts(false);
+    utterance.onerror = () => setIsPlayingTranslationTts(false);
+
+    setIsPlayingTranslationTts(true);
+    window.speechSynthesis.speak(utterance);
+  };
 
   // MediaRecorder refs
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -437,6 +576,157 @@ export function SimpleVoiceWorkflow({ initialMode }: SimpleVoiceWorkflowProps) {
               <span>Record Another Voice</span>
             </button>
           </div>
+
+          {/* =========================================================================
+             AUDIO-TO-TRANSLATION INTERACTIVE WORKSPACE (PM Acceptance Fix)
+             ========================================================================= */}
+          <div className="mt-6 p-5 sm:p-6 rounded-2xl bg-[#071A13]/90 border border-[#A6C48A]/35 text-left space-y-4 shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#A6C48A]/20 pb-3">
+              <div className="flex items-center gap-2">
+                <Languages className="w-5 h-5 text-[#E2B93B]" />
+                <h3 className="text-sm sm:text-base font-bold text-[#F5F3E9]">
+                  Translate Preserved Voice Recording
+                </h3>
+              </div>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#1F5138] text-[#A6C48A] border border-[#A6C48A]/30">
+                Acoustic Master → Text → Translation
+              </span>
+            </div>
+
+            {/* Error Banner */}
+            {translationError && (
+              <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-xs text-rose-200 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                <span>{translationError}</span>
+              </div>
+            )}
+
+            {/* Stage 1: Speech-to-Text Transcription */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#DCE9D7]">
+                <span>1. Original Spoken Transcript ({savedRecord.language})</span>
+                {asrModelUsed && (
+                  <span className="text-[10px] text-[#A6C48A] font-mono">ASR Model: {asrModelUsed}</span>
+                )}
+              </div>
+
+              {!transcribedText && (
+                <button
+                  type="button"
+                  onClick={handleTranscribeAudio}
+                  disabled={isTranscribing}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-bold border border-[#A6C48A]/40 flex items-center justify-center gap-2 transition disabled:opacity-50 shadow-md"
+                >
+                  <Sparkles className="w-4 h-4 text-[#A6C48A]" />
+                  <span>{isTranscribing ? (transcriptionProgress || "Transcribing Audio...") : "Transcribe Spoken Voice (Whisper ASR)"}</span>
+                </button>
+              )}
+
+              {transcribedText !== "" && (
+                <div className="space-y-1.5">
+                  <div className="relative">
+                    <textarea
+                      rows={3}
+                      value={transcribedText}
+                      onChange={(e) => setTranscribedText(e.target.value)}
+                      placeholder="Recognized spoken words will appear here..."
+                      className="w-full p-3 pr-10 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/30 text-xs text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A] leading-relaxed resize-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(transcribedText, "transcript")}
+                      title="Copy Transcript"
+                      className="absolute right-2.5 top-2.5 p-1 rounded-lg bg-black/40 hover:bg-black/70 text-[#A6C48A] transition"
+                    >
+                      {copiedTranscript ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#DCE9D7]/60">
+                    Editable transcript: You can manually correct any phonetic words above before translating.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Stage 2: Target Language & Translate Action */}
+            {transcribedText && (
+              <div className="space-y-3 pt-3 border-t border-[#A6C48A]/15">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#DCE9D7]">2. Select Target Language</label>
+                    <select
+                      value={targetTranslationLang}
+                      onChange={(e) => setTargetTranslationLang(e.target.value)}
+                      className="w-full h-10 px-3 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/30 text-xs text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A]"
+                    >
+                      {DEFAULT_LANGUAGES.map((l) => (
+                        <option key={l.code} value={l.code}>
+                          {l.native} — {l.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleTranslateTranscript}
+                    disabled={isTranslating}
+                    className="h-10 px-4 rounded-xl bg-[#E2B93B] hover:bg-[#d4ac31] text-[#071A13] text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition disabled:opacity-50 shadow-md shadow-[#E2B93B]/20"
+                  >
+                    <Languages className="w-4 h-4" />
+                    <span>{isTranslating ? "Translating..." : "Translate Transcript"}</span>
+                  </button>
+                </div>
+
+                {/* Stage 3: Translated Output Container */}
+                {translatedOutput && (
+                  <div className="p-3.5 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/35 space-y-2 mt-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-[#A6C48A] flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Translated Result ({targetTranslationLang.toUpperCase()})</span>
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded text-[10px] bg-[#1F5138] text-[#DCE9D7] font-medium">
+                          {translationReviewStatus === "elder_approved" ? "Elder Verified" : "AI Draft (Unreviewed)"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handlePlayTts(translatedOutput, targetTranslationLang)}
+                          title="Listen to translation"
+                          className="p-1 rounded-lg bg-black/40 hover:bg-black/70 text-[#A6C48A] transition"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleCopyText(translatedOutput, "translation")}
+                          title="Copy translation"
+                          className="p-1 rounded-lg bg-black/40 hover:bg-black/70 text-[#A6C48A] transition"
+                        >
+                          {copiedTranslation ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-sm font-medium text-[#F5F3E9] leading-relaxed select-text">
+                      {translatedOutput}
+                    </p>
+
+                    {translationModelUsed && (
+                      <div className="text-[10px] text-[#A6C48A]/65 font-mono pt-1 border-t border-[#A6C48A]/10 flex justify-between items-center">
+                        <span>Engine: {translationModelUsed}</span>
+                        <Link href="/translate" className="underline hover:text-white flex items-center gap-1">
+                          <span>Open in Full Studio</span>
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         /* Glass Workflow Panel */
@@ -747,6 +1037,189 @@ export function SimpleVoiceWorkflow({ initialMode }: SimpleVoiceWorkflowProps) {
                       {isPlayingPreview ? <Pause className="h-3.5 w-3.5 text-[#A6C48A]" /> : <Play className="h-3.5 w-3.5 text-[#A6C48A] fill-current" />}
                       <span>{isPlayingPreview ? "Pause" : "Preview Audio"}</span>
                     </button>
+                  )}
+                </div>
+              )}
+
+              {/* Dedicated Audio-to-Translation Workflow in Step 2 */}
+              {audioBlob && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-[#071A13]/95 border border-[#A6C48A]/40 space-y-4 shadow-xl">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#A6C48A]/20 pb-3">
+                    <span className="text-xs sm:text-sm font-bold text-[#F5F3E9] flex items-center gap-2">
+                      <Languages className="w-4 h-4 text-[#E2B93B]" />
+                      <span>Audio-to-Translation Pipeline (Whisper ASR + Neural MT)</span>
+                    </span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1F5138] text-[#A6C48A] border border-[#A6C48A]/30">
+                      Step: Audio → Transcribe → Edit → Translate
+                    </span>
+                  </div>
+
+                  {/* Error Notification with Retry */}
+                  {translationError && (
+                    <div className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200 flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                        <span>{translationError}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setTranslationError(null);
+                          if (!transcribedText) handleTranscribeAudio();
+                          else handleTranslateTranscript();
+                        }}
+                        className="text-[11px] font-bold text-rose-300 hover:text-white underline shrink-0"
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Stage 1: Select Source & Target Languages Independently */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#A6C48A] mb-1">
+                        1. Spoken Audio Source Language:
+                      </label>
+                      <select
+                        value={audioSourceLang}
+                        onChange={(e) => setAudioSourceLang(e.target.value)}
+                        className="w-full h-9 px-3 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/35 text-xs text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A]"
+                      >
+                        <option value="auto">✨ Auto-Detect (Whisper Mel Spectrogram)</option>
+                        <option value="te">Telugu (తెలుగు)</option>
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="gon">Gondi (గోండీ / गोंडी)</option>
+                        <option value="koy">Koya (కోయ)</option>
+                        <option value="lam">Lambadi (లంబాడీ)</option>
+                        <option value="sat">Santhali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                        <option value="mr">Marathi (मराठी)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#A6C48A] mb-1">
+                        2. Independent Target Language:
+                      </label>
+                      <select
+                        value={targetTranslationLang}
+                        onChange={(e) => setTargetTranslationLang(e.target.value)}
+                        className="w-full h-9 px-3 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/35 text-xs text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A]"
+                      >
+                        <option value="te">Telugu (తెలుగు)</option>
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="kn">Kannada (ಕನ್ನಡ)</option>
+                        <option value="ml">Malayalam (മലയാളം)</option>
+                        <option value="mr">Marathi (मराठी)</option>
+                        <option value="bn">Bengali (বাংলা)</option>
+                        <option value="gon">Gondi (గోండీ)</option>
+                        <option value="koy">Koya (కోయ)</option>
+                        <option value="lam">Lambadi (లంబాడీ)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Stage 2: Transcription Action */}
+                  {!transcribedText ? (
+                    <button
+                      type="button"
+                      onClick={handleTranscribeAudio}
+                      disabled={isTranscribing}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-bold border border-[#A6C48A]/40 flex items-center justify-center gap-2 transition disabled:opacity-50 shadow-md"
+                    >
+                      <Sparkles className="w-4 h-4 text-[#A6C48A]" />
+                      <span>{isTranscribing ? (transcriptionProgress || "Transcribing Audio with Whisper...") : "Transcribe Audio (Speech-to-Text)"}</span>
+                    </button>
+                  ) : (
+                    <div className="space-y-3 pt-1">
+                      {/* Stage 3: Editable Transcript */}
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-[#A6C48A] mb-1">
+                          <span>3. Editable Recognized Transcript (Review &amp; Edit):</span>
+                          <div className="flex items-center gap-2">
+                            {asrModelUsed && (
+                              <span className="text-[10px] text-[#A6C48A]/70 font-mono">ASR: {asrModelUsed}</span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleCopyText(transcribedText, "transcript")}
+                              className="text-[10px] text-[#DCE9D7] hover:text-white underline flex items-center gap-1"
+                            >
+                              {copiedTranscript ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                              <span>{copiedTranscript ? "Copied" : "Copy"}</span>
+                            </button>
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={transcribedText}
+                          onChange={(e) => setTranscribedText(e.target.value)}
+                          placeholder="Spoken words will appear here. You can inspect and correct the transcript..."
+                          className="w-full p-3 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/35 text-xs text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A] leading-relaxed resize-none"
+                        />
+                      </div>
+
+                      {/* Stage 4: Translate Action */}
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleTranslateTranscript}
+                          disabled={isTranslating}
+                          className="py-2 px-5 rounded-xl bg-[#E2B93B] hover:bg-[#d4ac31] text-[#071A13] font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition disabled:opacity-50 shadow-md"
+                        >
+                          <Languages className="w-4 h-4" />
+                          <span>{isTranslating ? "Translating Transcript..." : "Translate Transcript"}</span>
+                        </button>
+                        <span className="text-[10px] text-[#DCE9D7]/60">
+                          Target: {targetTranslationLang.toUpperCase()}
+                        </span>
+                      </div>
+
+                      {/* Stage 5: Translated Result Display */}
+                      {translatedOutput && (
+                        <div className="p-4 rounded-xl bg-[#0B1E16] border border-[#A6C48A]/35 space-y-2.5">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[10px] font-bold text-[#A6C48A] uppercase tracking-wider">
+                                Translated Output ({targetTranslationLang.toUpperCase()}):
+                              </span>
+                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#E2B93B]/20 text-[#E2B93B] font-mono font-semibold">
+                                {translationReviewStatus === "elder_approved" ? "Community Verified" : "AI Generated Draft"}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handlePlayTts(translatedOutput, targetTranslationLang)}
+                                className="p-1 rounded-md text-[#A6C48A] hover:bg-[#1F5138]/60 transition"
+                                title="Listen to translation"
+                              >
+                                <Volume2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCopyText(translatedOutput, "translation")}
+                                className="text-[10px] text-[#DCE9D7] hover:text-white underline flex items-center gap-1"
+                              >
+                                {copiedTranslation ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                                <span>{copiedTranslation ? "Copied" : "Copy"}</span>
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-xs text-[#F5F3E9] font-medium leading-relaxed bg-[#071A13] p-3 rounded-lg border border-[#A6C48A]/20">
+                            {translatedOutput}
+                          </p>
+                          <p className="text-[10px] text-[#A6C48A]/60 italic">
+                            Master acoustic recording remains immutable under OCAP sovereignty principles.
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

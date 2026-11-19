@@ -3,14 +3,41 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, ShieldCheck, Menu } from "lucide-react";
+import {
+  Search,
+  ShieldCheck,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { BrandLogo } from "@/components/navigation/BrandLogo";
-import { DesktopNavigation } from "@/components/navigation/DesktopNavigation";
 import { LanguageSelector } from "@/components/navigation/LanguageSelector";
 import { UserAccountMenu } from "@/components/navigation/UserAccountMenu";
 import { SearchModal } from "@/components/navigation/SearchModal";
-import { MobileNavigation } from "@/components/navigation/MobileNavigation";
+import { AppSidebar } from "@/components/navigation/AppSidebar";
 import { getCurrentUser, type UserProfile } from "@/lib/auth";
+
+function getPageTitle(pathname: string): string {
+  if (pathname === "/") return "Oral Heritage Platform";
+  if (pathname === "/translate") return "Translation Studio";
+  if (pathname === "/upload") return "Audio Upload Studio";
+  if (pathname === "/record") return "48 kHz Voice Recorder";
+  if (pathname === "/explore") return "Explore Languages & Dialects";
+  if (pathname === "/dictionary") return "Indigenous Speech Dictionary";
+  if (pathname === "/archive") return "Spoken Voice Transcriptions";
+  if (pathname.startsWith("/heritage")) return "Digital Cultural Archives";
+  if (pathname === "/reviewer") return "Community Elder Verification";
+  if (pathname === "/search") return "Semantic Neural Search";
+  if (pathname === "/links") return "Oral Knowledge Graph";
+  if (pathname === "/flow") return "Governance & OCAP Protocols";
+  if (pathname === "/research") return "Linguistic Research Tools";
+  if (pathname === "/settings") return "Platform Settings";
+  if (pathname === "/dashboard") return "Heritage Contributor Dashboard";
+  if (pathname === "/login") return "Sign In to Voice Roots";
+  if (pathname === "/signup") return "Join Heritage Circle";
+  if (pathname.startsWith("/passport")) return "Heritage Audio Passport";
+  return "Oral Heritage Platform";
+}
 
 export function Navbar() {
   const pathname = usePathname();
@@ -18,15 +45,47 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     setUser(getCurrentUser());
   }, [pathname]);
 
+  // Sync sidebar state from localStorage and set body class for desktop offset
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("vr_sidebar_collapsed");
+      const collapsed = saved === "true";
+      setIsSidebarCollapsed(collapsed);
+      if (collapsed) {
+        document.body.classList.add("sidebar-collapsed");
+        document.body.classList.remove("sidebar-expanded");
+      } else {
+        document.body.classList.add("sidebar-expanded");
+        document.body.classList.remove("sidebar-collapsed");
+      }
+    }
+  }, []);
+
+  const handleToggleSidebarCollapse = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem("vr_sidebar_collapsed", String(next));
+      if (next) {
+        document.body.classList.add("sidebar-collapsed");
+        document.body.classList.remove("sidebar-expanded");
+      } else {
+        document.body.classList.add("sidebar-expanded");
+        document.body.classList.remove("sidebar-collapsed");
+      }
+      return next;
+    });
+  };
+
   // Handle scroll state for sticky header elevation
   useEffect(() => {
     function handleScroll() {
-      if (window.scrollY > 20) {
+      if (window.scrollY > 15) {
         setIsScrolled(true);
       } else {
         setIsScrolled(false);
@@ -38,6 +97,7 @@ export function Navbar() {
   }, []);
 
   const isReviewer = user?.role === "reviewer" || user?.role === "admin" || user?.verifiedElder;
+  const currentTitle = getPageTitle(pathname);
 
   return (
     <>
@@ -49,31 +109,57 @@ export function Navbar() {
         Skip to main content
       </a>
 
-      {/* Production Sticky Header */}
+      {/* Production Compact Sticky Header (h-16 / 64px) */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        className={`fixed inset-x-0 top-0 z-40 h-16 transition-all duration-200 select-none ${
           isScrolled
-            ? "h-[72px] sm:h-[76px] bg-[#071A13]/96 backdrop-blur-2xl border-b border-[#A6C48A]/25 shadow-xl shadow-black/60"
-            : "h-20 bg-[#0B2118]/90 backdrop-blur-xl border-b border-[#A6C48A]/15 shadow-md shadow-black/25"
+            ? "bg-[#071A13]/98 backdrop-blur-2xl border-b border-[#A6C48A]/25 shadow-xl shadow-black/50"
+            : "bg-[#0B2118]/92 backdrop-blur-xl border-b border-[#A6C48A]/15 shadow-sm shadow-black/20"
         }`}
       >
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 gap-3 sm:gap-6">
+        <div className="flex h-full w-full items-center justify-between px-3 sm:px-6 gap-2 sm:gap-4">
           {/* =========================================================================
-             A. BRAND SECTION
+             A. BRAND & PAGE IDENTITY SECTION
              ========================================================================= */}
-          <div className="shrink-0 flex items-center">
+          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0 min-w-0">
+            {/* Desktop Sidebar Collapse Toggle Button */}
+            <button
+              type="button"
+              onClick={handleToggleSidebarCollapse}
+              title={isSidebarCollapsed ? "Expand sidebar navigation" : "Collapse sidebar navigation"}
+              className="hidden lg:flex h-9 w-9 items-center justify-center rounded-xl bg-[#163B2C]/50 border border-[#A6C48A]/25 text-[#A6C48A] hover:bg-[#1F5138] hover:text-[#F5F3E9] transition"
+            >
+              {isSidebarCollapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+
+            {/* Mobile Hamburger Drawer Toggle */}
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open mobile menu"
+              className="flex lg:hidden h-9 w-9 items-center justify-center rounded-xl bg-[#163B2C]/50 border border-[#A6C48A]/25 text-[#A6C48A] hover:bg-[#1F5138] hover:text-[#F5F3E9] transition"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+
+            {/* Brand Logo */}
             <BrandLogo />
+
+            {/* Current Page Title Badge (Clean Context Indicator) */}
+            <div className="hidden md:flex items-center gap-2 pl-2 sm:pl-3 border-l border-[#A6C48A]/20">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E2B93B] shadow-[0_0_6px_#E2B93B]" />
+              <span className="text-xs font-semibold text-[#DCE9D7]/80 truncate max-w-[220px] lg:max-w-[320px]">
+                {currentTitle}
+              </span>
+            </div>
           </div>
 
           {/* =========================================================================
-             B. MAIN HORIZONTAL NAVIGATION (Desktop 1024px+)
-             ========================================================================= */}
-          <div className="hidden lg:flex items-center justify-center flex-1">
-            <DesktopNavigation />
-          </div>
-
-          {/* =========================================================================
-             C. UTILITY SECTION (Search, Language, Reviewer, User Menu, Mobile Toggle)
+             B. UTILITY SECTION (Search, Language, Reviewer, User Menu)
              ========================================================================= */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Quick Search Button */}
@@ -81,7 +167,7 @@ export function Navbar() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Open search dialog (Press Cmd+K)"
-              className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl border border-[#A6C48A]/25 bg-[#163B2C]/40 text-[#F5F3E9] hover:bg-[#1F5138]/60 hover:text-white hover:border-[#A6C48A]/45 transition select-none group"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 rounded-xl border border-[#A6C48A]/25 bg-[#163B2C]/40 text-[#F5F3E9] hover:bg-[#1F5138]/60 hover:text-white hover:border-[#A6C48A]/45 transition select-none group"
             >
               <Search className="h-4 w-4 text-[#A6C48A] group-hover:text-[#E2B93B] transition-colors" />
               <span className="text-xs text-[#DCE9D7]/75 font-medium hidden md:inline">Search</span>
@@ -90,7 +176,7 @@ export function Navbar() {
               </kbd>
             </button>
 
-            {/* Language Selector Dropdown (Desktop / Tablet) */}
+            {/* Language Selector Dropdown */}
             <div className="hidden sm:block">
               <LanguageSelector />
             </div>
@@ -113,26 +199,20 @@ export function Navbar() {
 
             {/* User Account Menu / Sign In */}
             <UserAccountMenu />
-
-            {/* Mobile Drawer Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open full site menu"
-              aria-expanded={isMobileMenuOpen}
-              className="grid lg:hidden h-8 w-8 sm:h-9 sm:w-9 place-items-center rounded-xl bg-[#1F5138] border border-[#A6C48A]/40 text-[#F5F3E9] hover:bg-[#A6C48A] hover:text-[#102B20] transition active:scale-95 shadow-sm"
-            >
-              <Menu className="h-4 w-4" />
-            </button>
           </div>
         </div>
       </header>
 
+      {/* Primary Left-Side Vertical Sidebar (Desktop + Mobile Drawer) */}
+      <AppSidebar
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={handleToggleSidebarCollapse}
+        isMobileOpen={isMobileMenuOpen}
+        onMobileClose={() => setIsMobileMenuOpen(false)}
+      />
+
       {/* Global Search Modal */}
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
-
-      {/* Mobile Navigation Drawer */}
-      <MobileNavigation isOpen={isMobileMenuOpen} onClose={() => setIsMobileMenuOpen(false)} />
     </>
   );
 }
