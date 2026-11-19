@@ -1,5 +1,5 @@
 // Voice Roots Service Worker for Offline Resilience and Background Sync
-const CACHE_NAME = "voice-roots-cache-v1";
+const CACHE_NAME = "voice-roots-cache-v2";
 const STATIC_ASSETS = [
   "/",
   "/record",
@@ -61,26 +61,37 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache falling back to network for navigation & static pages
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(request)
+  // Navigation requests (HTML pages) MUST be Network-First to guarantee fresh UI & auth layout
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
         .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200 && request.method === "GET") {
+          if (networkResponse && networkResponse.status === 200) {
             const clone = networkResponse.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           }
           return networkResponse;
         })
         .catch(() => {
-          // Fallback to cached index for navigation
-          if (request.mode === "navigate") {
-            return caches.match("/");
-          }
-        });
+          return caches.match(request).then((cached) => cached || caches.match("/"));
+        })
+    );
+    return;
+  }
+
+  // Static assets (images, fonts, scripts) use Cache-First with Network fallback
+  event.respondWith(
+    caches.match(request).then((cachedResponse) => {
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+      return fetch(request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200 && request.method === "GET") {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return networkResponse;
+      });
     })
   );
 });

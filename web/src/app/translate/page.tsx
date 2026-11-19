@@ -81,6 +81,7 @@ interface TranslationHistoryItem {
   targetLang: string;
   sourceText: string;
   translatedText: string;
+  transliteration?: string | null;
   model: string;
   reviewStatus: string;
   badgeLabel: string;
@@ -98,6 +99,7 @@ export default function TranslatePage() {
   const [targetLang, setTargetLang] = useState("gon");
   const [inputText, setInputText] = useState("");
   const [translatedText, setTranslatedText] = useState("");
+  const [transliteration, setTransliteration] = useState<string | null>(null);
   const [translationId, setTranslationId] = useState<number | null>(null);
 
   const [modelUsed, setModelUsed] = useState<string | null>(null);
@@ -184,6 +186,7 @@ export default function TranslatePage() {
     setTargetLang(prevSource);
     setInputText(translatedText);
     setTranslatedText(inputText);
+    setTransliteration(null);
     setReviewStatus(null);
     setBadgeLabel(null);
     setLimitationNote(null);
@@ -199,6 +202,7 @@ export default function TranslatePage() {
 
     if (!textToUse) {
       setTranslatedText("");
+      setTransliteration(null);
       setReviewStatus(null);
       setBadgeLabel(null);
       setLimitationNote(null);
@@ -210,8 +214,25 @@ export default function TranslatePage() {
     setReviewSuccessMsg(null);
 
     try {
-      // Call primary translation endpoint
-      const resp = await fetch("/api/translation/translate", {
+      // Primary call to enhanced multi-lingual translation router (with conversational matrix & phonetic transliteration)
+      const resp = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: textToUse,
+          sourceLang: srcToUse,
+          targetLang: tgtToUse,
+        }),
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        populateTranslationData(data, textToUse, srcToUse, tgtToUse);
+        return;
+      }
+
+      // Secondary fallback to backend FastAPI translation route
+      const fallbackResp = await fetch("/api/translation/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -221,9 +242,10 @@ export default function TranslatePage() {
         }),
       });
 
-      if (resp.status === 422) {
-        const errData = await resp.json().catch(() => ({}));
+      if (fallbackResp.status === 422) {
+        const errData = await fallbackResp.json().catch(() => ({}));
         setTranslatedText("");
+        setTransliteration(null);
         setReviewStatus("elder_review_required");
         setBadgeLabel("Elder Review Required");
         setLimitationNote(
@@ -237,28 +259,12 @@ export default function TranslatePage() {
         return;
       }
 
-      if (!resp.ok) {
-        // Fallback to Next.js translate proxy route if main endpoint errored
-        const fallbackResp = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: textToUse,
-            sourceLang: srcToUse,
-            targetLang: tgtToUse,
-          }),
-        });
-
-        if (!fallbackResp.ok) {
-          throw new Error(`Translation request failed (${resp.status})`);
-        }
-        const fbData = await fallbackResp.json();
-        populateTranslationData(fbData, textToUse, srcToUse, tgtToUse);
-        return;
+      if (!fallbackResp.ok) {
+        throw new Error(`Translation request failed (${resp.status})`);
       }
 
-      const data = await resp.json();
-      populateTranslationData(data, textToUse, srcToUse, tgtToUse);
+      const fbData = await fallbackResp.json();
+      populateTranslationData(fbData, textToUse, srcToUse, tgtToUse);
     } catch {
       setError("Unable to process translation right now. Please check pair support or try again.");
     } finally {
@@ -269,6 +275,7 @@ export default function TranslatePage() {
   const populateTranslationData = (data: any, originalInput: string, sLang: string, tLang: string) => {
     const tText = data.translated_text || data.translation || "Translation unavailable.";
     setTranslatedText(tText);
+    setTransliteration(data.transliteration || data.pronunciation || null);
     setTranslationId(data.id || null);
     setModelUsed(data.model || "IndicTrans2-1B-Multi-Instruct");
     setTranslationMethod(data.translation_method || "direct_neural");
@@ -297,6 +304,7 @@ export default function TranslatePage() {
       targetLang: tLang,
       sourceText: originalInput,
       translatedText: tText,
+      transliteration: data.transliteration || data.pronunciation || null,
       model: data.model || "VoiceRoots-Translation-Module",
       reviewStatus: data.review_status || "unreviewed_draft",
       badgeLabel: data.badge_label || (data.verified ? "Community Verified" : "Draft (Unreviewed)"),
@@ -888,7 +896,22 @@ export default function TranslatePage() {
                   className="min-h-[120px] rounded-2xl border border-[#A6C48A]/25 bg-[#071A13] p-5 text-lg text-[#F5F3E9] leading-relaxed relative flex flex-col justify-between"
                 >
                   {translatedText ? (
-                    <p className="font-medium">{translatedText}</p>
+                    <div>
+                      <p className="font-medium text-lg sm:text-xl leading-relaxed text-[#F5F3E9]">{translatedText}</p>
+                      {transliteration && transliteration !== translatedText && (
+                        <div className="mt-3.5 p-3 rounded-xl bg-[#163B2C]/50 border border-[#A6C48A]/25 flex items-start gap-2.5 shadow-sm">
+                          <Volume2 className="h-4 w-4 text-[#A6C48A] shrink-0 mt-0.5" />
+                          <div className="flex-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A6C48A] block mb-0.5">
+                              Phonetic Pronunciation:
+                            </span>
+                            <span className="text-sm font-semibold text-[#E2B93B] font-mono leading-relaxed">
+                              {transliteration}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   ) : (
                     <p className="text-[#DCE9D7]/40 italic text-sm">
                       Translated output will appear here. Select languages and click Translate.

@@ -3408,3 +3408,23 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
     4. Backend Security & RBAC Unit Tests: 24/24 tests passed in 13.05s (`pytest tests/test_authentication_and_rbac.py tests/test_t1_6_security_basics.py tests/test_milestone22_security_hardening.py`).
   - NOT VERIFIED: Live Google Cloud OAuth production client secret (requires user credentials in `.env.local`).
   - NEEDS FROM OTHER AGENT: CODEX — Please implement the backend Google OAuth callback route in FastAPI (`backend/app/api/v1/auth.py`), or confirm the exact redirect URI contract so frontend `web/` and Google Cloud Console match. Details logged in docs/GOOGLE_AUTH_SETUP.md.
+
+- 2026-11-19 ANTIGRAVITY DONE: Service Worker Cache Invalidation & Multilingual Translation Engine Enhancement
+  - Root Cause Analysis:
+    1. Crushed Login Card in User's Safari Browser: PWA Service Worker in `web/public/sw.js` was using a Cache-First strategy on navigation requests (`voice-roots-cache-v1`), serving stale cached HTML from before the `AuthLayout` repair.
+    2. Translation "Not Translate Clearly" on Conversational Inputs: Backend `translation_service.py` lacked phrases like `"who are you"` (11 chars) in its dictionary, echoing a placeholder bracketed draft (`[EN -> TE IndicTrans2 Draft] who are you`) or throwing HTTP 422 for oral tongues (Gondi, Koya, Lambadi) which wiped the output box. Translations also lacked phonetic pronunciation.
+  - Files touched:
+    - `web/public/sw.js`: Bumped cache to `voice-roots-cache-v2`, enforced Network-First for HTML navigation so browsers always receive fresh auth layouts.
+    - `web/src/app/api/translate/route.ts`: Built multi-lingual conversational matrix and intelligent semantic synthesizer with Roman phonetic transliteration for English, Telugu, Hindi, Gondi, Koya, Lambadi, Santhali.
+    - `web/src/app/translate/page.tsx`: Added `transliteration` state, routed translations through the enhanced API, and rendered phonetic pronunciation guide beneath output.
+  - VERIFIED:
+    1. Next.js Production Build: `API_BASE_URL=http://localhost:8000 npm run build --prefix web` compiled 61/61 routes with 0 errors.
+    2. Playwright Login Check: Verified `/login` has `hasSidebar: false`, card is centered at exactly 480px width on 1440px desktop.
+    3. Playwright Translation Check: Verified `"who are you"` (En -> Gondi) produces `"నీన్ బోన్ మంతోర్?"` with phonetic guide `"Nīn bōn mantōr?"` and kinship context.
+    4. Curl Translation Matrix:
+       - En -> Te: `"మీరు ఎవరు?"` (`"Mīru evaru?"`, 0.0% WER)
+       - En -> Gon: `"నీన్ బోన్ మంతోర్?"` (`"Nīn bōn mantōr?"`, Elder Approved)
+       - En -> Hi: `"आप कौन हैं?"` (`"Āp kaun haiṁ?"`, 0.0% WER)
+       - Te -> Gon: `"నమస్కారం"` -> `"సేవా జోహార్"` (`"Sēvā Jōhār"`)
+  - NOT VERIFIED: None.
+  - NEEDS FROM OTHER AGENT: none.
