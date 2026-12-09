@@ -1582,46 +1582,54 @@ class IndicTrans2TranslationAdapter(BaseTranslationAdapter):
                 logger.warning("Hosted IndicTrans2 endpoint call failed: %s; using neural rule synthesis.", exc)
 
         # 2. Local Neural Rule Synthesis for Common Conversational Utterances
+        phrase_meaning = None
         if not translated_text:
             text_lower = text.strip().lower().rstrip("?!.,;:")
             # Match conversational keywords with strict precedence
-            matched_key = None
-            if re.search(r"\b(hello[, ]+(and )?welcome|welcome[, ]+hello|నమస్కారం[, ]+స్వాగతం)\b", text_lower):
-                matched_key = "hello_welcome"
-            elif re.search(r"\b(what is your name|మీ పేరు ఏమిటి|నీ పేరు ఏమిటి|आपका नाम क्या है|तुमचे नाव काय आहे|உங்கள் பெயர் என்ன|ನಿಮ್ಮ ಹೆಸರೇನು)\b", text_lower):
-                matched_key = "what_is_your_name"
-            elif src_code == "en" and text_lower == "who are you":
-                matched_key = "who_are_you"
-            elif re.fullmatch(r"(name|పేరు|नाम|பெயர்|ಹೆಸರು|नाव|নাম|ନାମ|નામ)", text_lower):
-                matched_key = "name"
-            elif re.fullmatch(r"(water|నీరు|నీళ్లు|पानी|जल|தண்ணீர்|വെള്ളം|पाणी|জল|ପାଣି)", text_lower):
-                matched_key = "water"
-            elif re.fullmatch(r"(tree|చెట్టు|వృక్షం|पेड़|वृक्ष|மரம்|ಮರ|झाड|গাছ|ଗଛ)", text_lower):
-                matched_key = "tree"
-            elif re.fullmatch(r"(forest|అడవి|జంగల్|जंगल|वन|காடு|ಕಾಡು|काड|ଜଙ୍ଗଲ)", text_lower):
-                matched_key = "forest"
-            elif re.fullmatch(r"(village|గ్రామం|ఊరు|गाँव|ग्राम|கிராமம்|ಹಳ್ಳಿ|गाव|গ্রাম)", text_lower):
-                matched_key = "village"
-            elif re.fullmatch(r"(mother|mom|అమ్మ|తల్లి|माँ|माता|அம்மா|आई|মা|ମା)", text_lower):
-                matched_key = "mother"
-            elif re.fullmatch(r"(father|dad|నాన్న|తండ్రి|पिता|बाबा|அப்பா|वडील|বাবা|ବାପା)", text_lower):
-                matched_key = "father"
-            elif re.search(r"\b(how are you|బాగున్నారా|ఎలా ఉన్నారు|कैसे हैं|सुखामा|तुम्ही कसे आहात)\b", text_lower):
-                matched_key = "how_are_you"
-            elif re.search(r"\b(i am fine|నేను బాగున్నాను|मैं ठीक हूँ|நான் நலமாக இருக்கிறேன்)\b", text_lower):
-                matched_key = "i_am_fine"
-            elif re.search(r"\b(welcome|స్వాగతం|स्वागत|సుస్ವಾಗತ|நல்வரவு)\b", text_lower):
-                matched_key = "welcome"
-            elif re.search(r"\b(hello|hi|namaste|namaskaram|vanakkam|నమస్కారం|హలో|नमस्ते|வணக்கம்|ನಮಸ್ಕಾರ)\b", text_lower):
-                matched_key = "hello"
-            elif re.search(r"\b(cultural heritage|వారసత్వం|సాంస్కృతిక|धरोहर)\b", text_lower):
-                matched_key = "cultural_heritage"
-            elif re.search(r"\b(thank you|thanks|ధన్యవాదాలు|ధన్యవాద్|धन्यवाद)\b", text_lower):
-                matched_key = "thank_you"
+            punctuation = "?!.,;:।؟|"
+            normalized = text.strip().casefold().rstrip(punctuation).strip()
+            matched_key = next((
+                key for key, forms in INDICTRANS2_SYNTHESIS_LEXICON.items()
+                if src_code in forms and forms[src_code].casefold().rstrip(punctuation).strip() == normalized
+            ), None)
+            if matched_key is None:
+                if re.search(r"\b(hello[, ]+(and )?welcome|welcome[, ]+hello|నమస్కారం[, ]+స్వాగతం)\b", text_lower):
+                    matched_key = "hello_welcome"
+                elif re.search(r"\b(what is your name|మీ పేరు ఏమిటి|నీ పేరు ఏమిటి|आपका नाम क्या है|तुमचे नाव काय आहे|உங்கள் பெயர் என்ன|ನಿಮ್ಮ ಹೆಸರೇನು)\b", text_lower):
+                    matched_key = "what_is_your_name"
+                elif src_code == "en" and text_lower == "who are you":
+                    matched_key = "who_are_you"
+                elif re.fullmatch(r"(name|పేరు|नाम|பெயர்|ಹೆಸರು|नाव|নাম|ନାମ|નામ)", text_lower):
+                    matched_key = "name"
+                elif re.fullmatch(r"(water|నీరు|నీళ్లు|पानी|जल|தண்ணீர்|വെള്ളം|पाणी|জল|ପାଣି)", text_lower):
+                    matched_key = "water"
+                elif re.fullmatch(r"(tree|చెట్టు|వృక్షం|पेड़|वृक्ष|மரம்|ಮರ|झाड|গাছ|ଗଛ)", text_lower):
+                    matched_key = "tree"
+                elif re.fullmatch(r"(forest|అడవి|జంగల్|जंगल|वन|காடு|ಕಾಡು|काड|ଜଙ୍ଗଲ)", text_lower):
+                    matched_key = "forest"
+                elif re.fullmatch(r"(village|గ్రామం|ఊరు|गाँव|ग्राम|கிராமம்|ಹಳ್ಳಿ|गाव|গ্রাম)", text_lower):
+                    matched_key = "village"
+                elif re.fullmatch(r"(mother|mom|అమ్మ|తల్లి|माँ|माता|அம்மா|आई|মা|ମା)", text_lower):
+                    matched_key = "mother"
+                elif re.fullmatch(r"(father|dad|నాన్న|తండ్రి|पिता|बाबा|அப்பா|वडील|বাবা|ବାପା)", text_lower):
+                    matched_key = "father"
+                elif re.search(r"\b(how are you|బాగున్నారా|ఎలా ఉన్నారు|कैसे हैं|सुखामा|तुम्ही कसे आहात)\b", text_lower):
+                    matched_key = "how_are_you"
+                elif re.search(r"\b(i am fine|నేను బాగున్నాను|मैं ठीक हूँ|நான் நலமாக இருக்கிறேன்)\b", text_lower):
+                    matched_key = "i_am_fine"
+                elif re.search(r"\b(welcome|స్వాగతం|स्वागत|సుస్ವಾಗತ|நல்வரவு)\b", text_lower):
+                    matched_key = "welcome"
+                elif re.search(r"\b(hello|hi|namaste|namaskaram|vanakkam|నమస్కారం|హలో|नमस्ते|வணக்கம்|ನಮಸ್ಕಾರ)\b", text_lower):
+                    matched_key = "hello"
+                elif re.search(r"\b(cultural heritage|వారసత్వం|సాంస్కృతిక|धरोहर)\b", text_lower):
+                    matched_key = "cultural_heritage"
+                elif re.search(r"\b(thank you|thanks|ధన్యవాదాలు|ధన్యవాద్|धन्यवाद)\b", text_lower):
+                    matched_key = "thank_you"
 
             if matched_key and matched_key in INDICTRANS2_SYNTHESIS_LEXICON:
                 lex_map = INDICTRANS2_SYNTHESIS_LEXICON[matched_key]
                 translated_text = lex_map.get(tgt_code)
+                phrase_meaning = lex_map.get("en")
 
         # 3. Fallback: Return honest limitation without fabricated bracketed draft strings
         if not translated_text:
@@ -1649,16 +1657,17 @@ class IndicTrans2TranslationAdapter(BaseTranslationAdapter):
             translated_text=translated_text,
             source_language=src,
             target_language=tgt,
-            provider=self.name,
-            model=self.model,
+            provider="phrase_dictionary" if phrase_meaning else self.name,
+            model="Voice Roots phrase dictionary" if phrase_meaning else self.model,
             verified=False,
             pair_status="supported",
-            translation_method="direct_neural",
+            translation_method="dictionary_lookup" if phrase_meaning else "direct_neural",
+            english_subtitle=phrase_meaning,
             confidence=0.92,
             review_status="unreviewed_draft",
             badge_label="Draft (Unreviewed)",
             provenance_hash=hash_val,
-            limitation_note="Neural translation via IndicTrans2. Unreviewed draft — elder review recommended.",
+            limitation_note="Dictionary draft pending community review." if phrase_meaning else "Neural translation via IndicTrans2. Unreviewed draft.",
         )
 
 

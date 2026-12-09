@@ -46,3 +46,18 @@ def word_translation(word: str, target_language: str, source_language: str = "en
     if card is None:
         raise HTTPException(status_code=404, detail="No word entry for this language and meaning.")
     return card
+
+
+@router.get("/api/v1/word-translations/languages/{code}")
+def list_word_cards(code: str):
+    """List available dictionary entries for the selected language."""
+    code = code.strip().lower()
+    code = WORD_LANGUAGE_ALIASES.get(code, code)
+    cards = [
+        {"english_subtitle": meaning, "translated_text": forms[code][0],
+         "transliteration": forms[code][1]}
+        for meaning, forms in WORD_TRANSLATIONS.items() if code in forms
+    ]
+    if not cards:
+        raise HTTPException(404, "No dictionary entries for this language.")
+    return {"language": code, "entries": cards}

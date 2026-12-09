@@ -119,6 +119,7 @@ from search_service import (
     reindex_all_search,
     sync_transcript_fts,
 )
+from app.speech_output import router as speech_output_router
 from app.word_cards import router as word_cards_router
 from storage_service import (
     create_storage_provider,
@@ -754,6 +755,7 @@ app = FastAPI(
 )
 
 app.include_router(word_cards_router)
+app.include_router(speech_output_router)
 
 # Initialize observability, structured logging, and error tracking (T3.4)
 monitoring_service.configure_structured_logging()
@@ -1839,7 +1841,7 @@ def process_saved_transcription(transcript_id: int):
             "SELECT * FROM transcripts WHERE id = ?",
             (transcript_id,),
         ).fetchone()
-        if row is None:
+        if row is None or row["archived_at"] or not row["transcription_consent_at"]:
             return
         row_dict = dict(row)
         audio_path = os.path.join(AUDIO_STORAGE, row_dict["audio_filename"])

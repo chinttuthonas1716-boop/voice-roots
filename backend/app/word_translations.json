@@ -235,5 +235,45 @@
     "ur": ["گاؤں", "gāõ"],
     "vi": ["làng", "làng"],
     "zh": ["村庄", "cūnzhuāng"]
+  },
+  "mother": {
+    "bn": ["মা", null],
+    "en": ["mother", null],
+    "gon": ["బేయె", "beye"],
+    "gu": ["માતા", null],
+    "hi": ["माँ", null],
+    "kn": ["ಅಮ್ಮ", null],
+    "ml": ["അമ്മ", null],
+    "mr": ["आई", null],
+    "or": ["ମା", null],
+    "pa": ["ਮਾਂ", null],
+    "ta": ["அம்மா", null],
+    "te": ["అమ్మ", null],
+    "ur": ["ماں", null]
+  },
+  "father": {
+    "bn": ["বাবা", null],
+    "en": ["father", null],
+    "gon": ["బాబాల్", "bābāl"],
+    "gu": ["પિતા", null],
+    "hi": ["पिता", null],
+    "kn": ["ಅಪ್ಪ", null],
+    "ml": ["അച്ഛൻ", null],
+    "mr": ["वडील", null],
+    "or": ["ବାପା", null],
+    "pa": ["ਪਿਤਾ", null],
+    "ta": ["அப்பா", null],
+    "te": ["నాన్న", null],
+    "ur": ["والد", null]
+  },
+  "elder sister": {
+    "en": ["elder sister", null],
+    "gon": ["బాయి", "bāyi"],
+    "te": ["అక్క", null]
+  },
+  "son": {
+    "en": ["son", null],
+    "gon": ["మర్తి", "marri"],
+    "te": ["కుమారుడు", null]
   }
 }
