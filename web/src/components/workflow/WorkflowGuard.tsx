@@ -46,8 +46,8 @@ export function WorkflowGuard({
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-[#2D3250] flex items-center justify-center text-white">
-        <div className="animate-pulse text-sm text-[#A9AEC5]">Validating workflow state…</div>
+      <div className="min-h-screen bg-[#10251C] flex items-center justify-center text-[#F3F0E7]">
+        <div className="animate-pulse text-sm text-[#DCE4D1]">Validating workflow state…</div>
       </div>
     );
   }
@@ -55,18 +55,18 @@ export function WorkflowGuard({
   // 1. Authentication Check
   if (!user) {
     return (
-      <div className="min-h-screen bg-[#2D3250] text-white selection:bg-[#F9B17A] selection:text-[#242942]">
+      <div className="min-h-screen bg-[#10251C] text-[#F3F0E7] selection:bg-[#8DA77A]/35 selection:text-white">
         <Navbar />
         <main className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center">
-          <div className="rounded-3xl border border-white/10 bg-[#242942]/90 p-8 sm:p-10 backdrop-blur-xl shadow-2xl">
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#F9B17A]/15 border border-[#F9B17A]/30 text-[#F9B17A]">
+          <div className="rounded-3xl border border-[#8DA77A]/25 bg-[#173629]/95 p-8 sm:p-10 backdrop-blur-xl shadow-2xl">
+            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#B9A77D]/15 border border-[#B9A77D]/30 text-[#B9A77D]">
               <Lock className="h-8 w-8" />
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-white mb-2">
+            <h1 className="text-2xl font-bold tracking-tight text-[#F3F0E7] mb-2">
               Authentication Required
             </h1>
-            <p className="text-sm text-[#A9AEC5] mb-6 leading-relaxed">
+            <p className="text-sm text-[#DCE4D1] mb-6 leading-relaxed">
               Preserving and verifying indigenous oral traditions requires an authenticated community or custodian account to ensure data sovereignty.
             </p>
 
@@ -80,7 +80,7 @@ export function WorkflowGuard({
               </Link>
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-[#D9D9E2] hover:bg-white/10 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#8DA77A]/20 bg-[#254735]/40 px-5 py-3 text-sm font-medium text-[#DCE4D1] hover:bg-[#254735] hover:text-[#F3F0E7] transition"
               >
                 <Home className="w-4 h-4" />
                 <span>Return Home</span>
@@ -98,35 +98,35 @@ export function WorkflowGuard({
 
   if (!accessCheck.allowed || !workflow) {
     return (
-      <div className="min-h-screen bg-[#2D3250] text-white selection:bg-[#F9B17A] selection:text-[#242942]">
+      <div className="min-h-screen bg-[#10251C] text-[#F3F0E7] selection:bg-[#8DA77A]/35 selection:text-white">
         <Navbar />
         <main className="max-w-xl mx-auto px-4 pt-32 pb-20 text-center">
-          <div className="rounded-3xl border border-[#F9B17A]/30 bg-[#242942]/95 p-8 sm:p-10 backdrop-blur-xl shadow-2xl relative overflow-hidden">
-            <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[#F9B17A]/10 blur-3xl pointer-events-none" />
+          <div className="rounded-3xl border border-[#8DA77A]/30 bg-[#173629]/95 p-8 sm:p-10 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-[#8DA77A]/10 blur-3xl pointer-events-none" />
 
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#F9B17A]/15 border border-[#F9B17A]/30 text-[#F9B17A]">
+            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-[#B9A77D]/15 border border-[#B9A77D]/30 text-[#B9A77D]">
               <AlertCircle className="h-8 w-8 stroke-[2.2]" />
             </div>
 
-            <span className="inline-block rounded-full bg-[#F9B17A]/20 border border-[#F9B17A]/30 px-3 py-1 text-xs font-bold text-[#F9B17A] mb-3 uppercase tracking-wider">
+            <span className="inline-block rounded-full bg-[#B9A77D]/20 border border-[#B9A77D]/35 px-3 py-1 text-xs font-bold text-[#B9A77D] mb-3 uppercase tracking-wider">
               Step Prerequisite Incomplete
             </span>
 
-            <h1 className="text-2xl font-bold tracking-tight text-white mb-2">
+            <h1 className="text-2xl font-bold tracking-tight text-[#F3F0E7] mb-2">
               You&apos;re not ready for this step yet
             </h1>
 
-            <p className="text-sm text-[#D9D9E2] mb-6 leading-relaxed">
+            <p className="text-sm text-[#DCE4D1] mb-6 leading-relaxed">
               {accessCheck.reason || "Please complete the required previous workflow stages before continuing."}
             </p>
 
             {workflow && (
-              <div className="mb-6 rounded-2xl border border-white/10 bg-white/5 p-4 text-left">
-                <div className="text-xs text-[#A9AEC5] mb-1">Current Story Record</div>
-                <div className="text-sm font-bold text-white mb-2">{workflow.title || storyId}</div>
+              <div className="mb-6 rounded-2xl border border-[#8DA77A]/20 bg-[#10251C]/60 p-4 text-left">
+                <div className="text-xs text-[#DCE4D1] mb-1">Current Story Record</div>
+                <div className="text-sm font-bold text-[#F3F0E7] mb-2">{workflow.title || storyId}</div>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="text-[#A9AEC5]">Status:</span>
-                  <span className="font-mono bg-[#42476C] px-2 py-0.5 rounded text-[#F9B17A] font-semibold text-[11px]">
+                  <span className="text-[#DCE4D1]">Status:</span>
+                  <span className="font-mono bg-[#26312A] border border-[#8DA77A]/25 px-2 py-0.5 rounded text-[#8DA77A] font-semibold text-[11px]">
                     {workflow.status}
                   </span>
                 </div>
@@ -136,14 +136,14 @@ export function WorkflowGuard({
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link
                 href={accessCheck.redirectUrl}
-                className="vr-button vr-button-primary !py-3 !px-6 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#F9B17A]/20"
+                className="vr-button vr-button-primary !py-3 !px-6 text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#10251C]/40"
               >
                 <span>Continue Where I Left Off</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-medium text-[#D9D9E2] hover:bg-white/10 transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#8DA77A]/20 bg-[#254735]/40 px-5 py-3 text-sm font-medium text-[#DCE4D1] hover:bg-[#254735] hover:text-[#F3F0E7] transition"
               >
                 <Home className="w-4 h-4" />
                 <span>Return to Home</span>
@@ -158,7 +158,7 @@ export function WorkflowGuard({
 
   // Allowed: Render Stepper + Children
   return (
-    <div className="min-h-screen bg-[#2D3250] text-white selection:bg-[#F9B17A] selection:text-[#242942] pb-28 md:pb-16">
+    <div className="min-h-screen bg-[#10251C] text-[#F3F0E7] selection:bg-[#8DA77A]/35 selection:text-white pb-28 md:pb-16">
       <Navbar />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-24 sm:pt-28">

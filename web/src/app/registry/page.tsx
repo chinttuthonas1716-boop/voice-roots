@@ -154,38 +154,38 @@ export default function LanguageRegistryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#071A13] pb-28 text-[#F5F3E9] font-sans">
+    <div className="min-h-screen bg-[#10251C] pb-28 text-[#F3F0E7] font-sans">
       <Navbar />
 
       <main className="mx-auto max-w-7xl space-y-10 px-4 pt-24 sm:px-6 sm:pt-28 lg:px-8">
         {/* Header */}
         <header className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#163B2C] border border-[#A6C48A]/40 text-[#A6C48A] uppercase tracking-wider font-display">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#173629] border border-[#8DA77A]/40 text-[#8DA77A] uppercase tracking-wider font-display">
               GLOBAL & REGIONAL LANGUAGE REGISTRY · DIGITAL RESOURCE ASSESSMENT
             </span>
-            <span className="rounded-full border border-[#A6C48A]/30 bg-black/40 px-2.5 py-0.5 text-[10px] font-bold text-[#F5F3E9]">
+            <span className="rounded-full border border-[#8DA77A]/30 bg-[#26312A] px-2.5 py-0.5 text-[10px] font-bold text-[#F3F0E7]">
               CENSUS, GLOTTOLOG & UNESCO BASELINES
             </span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F3E9] font-serif font-serif-display">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#F3F0E7] font-serif font-serif-display">
             Global Language Registry & Digital Resource Status
           </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-[#F5F3E9]/85 sm:text-base font-light">
+          <p className="max-w-3xl text-sm leading-relaxed text-[#DCE4D1] sm:text-base font-light">
             Tracking what is officially documented, what digital speech resources actually exist worldwide, and which low-resource oral languages require urgent community preservation. Grounded in international language repositories, national censuses, and customary elder councils.
           </p>
         </header>
 
         {/* Informational Methodology Banner */}
-        <div className="forest-glass-panel p-6 rounded-2xl text-xs text-[#F5F3E9]/90 space-y-3">
-          <div className="flex items-center gap-2 text-[#A6C48A] font-bold text-sm font-serif">
-            <ShieldCheck className="h-5 w-5 text-[#A6C48A]" />
+        <div className="forest-glass-panel p-6 rounded-2xl text-xs text-[#F3F0E7]/90 space-y-3">
+          <div className="flex items-center gap-2 text-[#8DA77A] font-bold text-sm font-serif">
+            <ShieldCheck className="h-5 w-5 text-[#8DA77A]" />
             <span>Voice Roots Evidence-Based Resource Classification Protocol</span>
           </div>
-          <p className="leading-relaxed font-light">
+          <p className="leading-relaxed font-light text-[#DCE4D1]">
             A language being officially recognized in a government census does not guarantee digital speech resources, nor does low-resource status mean zero recordings exist. We audit five discrete evidence tiers: <strong>Speech-to-Text (ASR)</strong>, <strong>Text-to-Speech (TTS)</strong>, <strong>Translation Datasets</strong>, <strong>Living Community Audio</strong>, and <strong>Human-Verified Transcripts</strong>.
           </p>
-          <div className="flex flex-wrap gap-4 pt-1 text-[11px] text-[#A6C48A]/80 border-t border-[#A6C48A]/20">
+          <div className="flex flex-wrap gap-4 pt-1 text-[11px] text-[#8DA77A]/90 border-t border-[#8DA77A]/20">
             <span>• National Baselines: Census of India (Table C-16), CIIL SPPEL</span>
             <span>• Global Repositories: UNESCO Atlas of World Languages, Glottolog, ISO 639-3</span>
             <span>• Public Acoustic Benchmarks: Mozilla Common Voice, Google FLEURS, IndicVoices, ELAR</span>
@@ -193,17 +193,17 @@ export default function LanguageRegistryPage() {
         </div>
 
         {/* Filter Controls */}
-        <section className="space-y-4 rounded-2xl border border-[#A6C48A]/25 bg-[#102B20]/60 p-5">
+        <section className="space-y-4 rounded-2xl border border-[#8DA77A]/25 bg-[#173629]/60 p-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* Search Input */}
             <div className="relative w-full max-w-md">
-              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A6C48A]" />
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8DA77A]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search language, native name, state, family..."
-                className="w-full rounded-full border border-[#A6C48A]/30 bg-[#071A13] pl-10 pr-4 py-2.5 text-xs text-[#F5F3E9] placeholder-[#A6C48A]/60 outline-none focus:border-[#A6C48A]"
+                className="w-full rounded-full border border-[#8DA77A]/30 bg-[#26312A] pl-10 pr-4 py-2.5 text-xs text-[#F3F0E7] placeholder-[#DCE4D1]/60 outline-none focus:border-[#8DA77A]"
               />
             </div>
 
@@ -212,7 +212,7 @@ export default function LanguageRegistryPage() {
               <select
                 value={taskFilter}
                 onChange={(e) => setTaskFilter(e.target.value as any)}
-                className="min-h-9 rounded-xl border border-[#A6C48A]/30 bg-[#071A13] px-3 text-xs text-[#F5F3E9] outline-none focus:border-[#A6C48A]"
+                className="min-h-9 rounded-xl border border-[#8DA77A]/30 bg-[#26312A] px-3 text-xs text-[#F3F0E7] outline-none focus:border-[#8DA77A]"
               >
                 <option value="all">All AI Tasks</option>
                 <option value="asr">ASR (Speech-to-Text) Available</option>
@@ -223,7 +223,7 @@ export default function LanguageRegistryPage() {
               <select
                 value={familyFilter}
                 onChange={(e) => setFamilyFilter(e.target.value)}
-                className="min-h-9 rounded-xl border border-white/15 bg-[#1C1512] px-3 text-xs text-white outline-none focus:border-[#F9B17A]"
+                className="min-h-9 rounded-xl border border-[#8DA77A]/30 bg-[#26312A] px-3 text-xs text-[#F3F0E7] outline-none focus:border-[#8DA77A]"
               >
                 <option value="all">All Language Families</option>
                 {languageFamilies.map((f) => (
@@ -236,7 +236,7 @@ export default function LanguageRegistryPage() {
           </div>
 
           {/* Status Tabs */}
-          <div className="flex flex-wrap gap-2 pt-2 border-t border-white/10">
+          <div className="flex flex-wrap gap-2 pt-2 border-t border-[#8DA77A]/20">
             {CLASSIFICATION_FILTERS.map((f) => {
               const active = selectedStatus === f.id;
               return (
@@ -246,7 +246,7 @@ export default function LanguageRegistryPage() {
                   onClick={() => setSelectedStatus(f.id)}
                   className={`min-h-9 rounded-full px-4 text-xs font-semibold transition border ${
                     active
-                      ? "bg-[#F9B17A] text-[#242942] border-[#F9B17A] font-bold shadow-sm"
+                      ? "bg-[#254735] text-[#F3F0E7] border-[#8DA77A]/50 font-bold shadow-sm"
                       : `${f.color} hover:bg-white/5`
                   }`}
                 >
@@ -258,11 +258,11 @@ export default function LanguageRegistryPage() {
         </section>
 
         {/* Results Counter */}
-        <div className="flex items-center justify-between text-xs text-[#A9AEC5] px-1">
+        <div className="flex items-center justify-between text-xs text-[#DCE4D1] px-1">
           <span>
             Showing <strong>{filteredLanguages.length}</strong> of {languages.length} audited languages
           </span>
-          <span className="text-[11px] text-white/50">
+          <span className="text-[11px] text-[#DCE4D1]/60">
             Click any card to inspect dataset licenses, models, or contribute community recordings
           </span>
         </div>
@@ -272,21 +272,21 @@ export default function LanguageRegistryPage() {
           {filteredLanguages.map((item) => (
             <article
               key={item.languageCode}
-              className="space-y-4 rounded-2xl border border-white/10 bg-[#242942]/60 p-5 transition hover:border-[#F9B17A]/40 flex flex-col justify-between"
+              className="space-y-4 rounded-2xl border border-[#8DA77A]/20 bg-[#173629]/70 p-5 transition hover:border-[#8DA77A]/50 flex flex-col justify-between"
             >
               <div className="space-y-3">
                 {/* Header: Title, Native Script & Badge */}
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-white/10 pb-3">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#8DA77A]/20 pb-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-xl font-bold text-white">
+                      <h2 className="text-xl font-bold text-[#F3F0E7]">
                         {item.languageName}
                       </h2>
-                      <span className="font-serif text-sm text-[#F9B17A]">
+                      <span className="font-serif text-sm text-[#B9A77D]">
                         {item.nativeName}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#A9AEC5] mt-0.5">
+                    <p className="text-[11px] text-[#DCE4D1] mt-0.5">
                       {item.languageFamily} · {item.statesOrRegions.join(", ")}
                     </p>
                   </div>
@@ -295,28 +295,28 @@ export default function LanguageRegistryPage() {
                 </div>
 
                 {/* Census 2011 Baseline Information */}
-                <div className="rounded-xl border border-white/5 bg-black/30 p-3 space-y-1 text-xs">
-                  <div className="flex items-center justify-between text-[#A9AEC5]">
-                    <span className="font-semibold text-white/90">Census 2011 Population:</span>
-                    <span className="font-mono font-bold text-[#F9B17A]">
+                <div className="rounded-xl border border-[#8DA77A]/20 bg-[#26312A]/80 p-3 space-y-1 text-xs">
+                  <div className="flex items-center justify-between text-[#DCE4D1]">
+                    <span className="font-semibold text-[#F3F0E7]">Census 2011 Population:</span>
+                    <span className="font-mono font-bold text-[#B9A77D]">
                       {item.census2011Speakers !== null
                         ? item.census2011Speakers.toLocaleString("en-IN")
                         : "Documentation Intake"}
                     </span>
                   </div>
-                  <p className="text-[10px] text-white/50 leading-tight">
+                  <p className="text-[10px] text-[#DCE4D1]/60 leading-tight">
                     {item.censusCitation} (Historical 2011 baseline; not current estimate)
                   </p>
                 </div>
 
                 {/* Classification Rationale */}
-                <p className="text-xs text-[#D9D9E2] leading-relaxed">
+                <p className="text-xs text-[#DCE4D1] leading-relaxed">
                   {item.classificationReason}
                 </p>
 
                 {/* 5-Resource Audit Grid */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[11px] font-semibold text-[#A9AEC5] uppercase tracking-wider block">
+                  <span className="text-[11px] font-semibold text-[#DCE4D1] uppercase tracking-wider block">
                     Digital Resource Audit:
                   </span>
                   <div className="flex flex-wrap gap-1.5">
@@ -330,8 +330,8 @@ export default function LanguageRegistryPage() {
 
                 {/* Linked Datasets & Tested Models */}
                 {item.datasetLinks.length > 0 && (
-                  <div className="space-y-1 pt-1 border-t border-white/5 text-[11px]">
-                    <span className="text-[#A9AEC5] font-semibold">Linked Public Datasets:</span>
+                  <div className="space-y-1 pt-1 border-t border-[#8DA77A]/15 text-[11px]">
+                    <span className="text-[#DCE4D1] font-semibold">Linked Public Datasets:</span>
                     <div className="flex flex-wrap gap-2">
                       {item.datasetLinks.map((ds, idx) => (
                         <a
@@ -339,7 +339,7 @@ export default function LanguageRegistryPage() {
                           href={ds.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2 py-0.5 text-blue-300 hover:text-blue-200 transition"
+                          className="inline-flex items-center gap-1 rounded border border-[#8DA77A]/30 bg-[#26312A] px-2 py-0.5 text-[#8DA77A] hover:text-[#DCE4D1] transition"
                         >
                           <span>{ds.name}</span>
                           <ExternalLink className="h-2.5 w-2.5" />
@@ -351,10 +351,10 @@ export default function LanguageRegistryPage() {
               </div>
 
               {/* Action Buttons Footer */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 mt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#8DA77A]/20 pt-4 mt-2">
                 <Link
                   href={`/upload?language=${item.languageCode}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#F9B17A] px-4 py-2 text-xs font-bold text-[#242942] hover:bg-[#ffc599] transition shadow-sm"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#254735] hover:bg-[#10251C] border border-[#8DA77A]/50 px-4 py-2 text-xs font-bold text-[#F3F0E7] transition shadow-sm"
                 >
                   <Mic className="h-3.5 w-3.5" />
                   <span>Preserve an Oral Story</span>
@@ -362,9 +362,9 @@ export default function LanguageRegistryPage() {
 
                 <Link
                   href={`/archive?language=${item.languageName.toLowerCase()}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#8DA77A]/30 bg-[#26312A] px-3 py-2 text-xs font-semibold text-[#F3F0E7] hover:bg-[#173629] transition"
                 >
-                  <BookOpen className="h-3.5 w-3.5 text-[#F9B17A]" />
+                  <BookOpen className="h-3.5 w-3.5 text-[#8DA77A]" />
                   <span>View Living Archive</span>
                 </Link>
               </div>
@@ -373,20 +373,20 @@ export default function LanguageRegistryPage() {
         </section>
 
         {/* Public Speech Datasets Registry Table Section */}
-        <section className="space-y-5 rounded-2xl border border-white/10 bg-[#242942]/40 p-6">
+        <section className="space-y-5 rounded-2xl border border-[#8DA77A]/25 bg-[#173629]/70 p-6">
           <header className="space-y-1">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <Globe2 className="h-5 w-5 text-[#F9B17A]" />
+            <h2 className="text-xl font-bold text-[#F3F0E7] flex items-center gap-2">
+              <Globe2 className="h-5 w-5 text-[#8DA77A]" />
               <span>Public Indian Speech Datasets & Licensing Matrix</span>
             </h2>
-            <p className="text-xs text-[#A9AEC5]">
+            <p className="text-xs text-[#DCE4D1]">
               Overview of public speech corpora evaluated for transfer learning. Checked for licensing, attribution conditions, and access restrictions before use.
             </p>
           </header>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#D9D9E2]">
-              <thead className="border-b border-white/10 bg-black/30 text-[#A9AEC5] font-semibold">
+            <table className="w-full text-left text-xs text-[#DCE4D1]">
+              <thead className="border-b border-[#8DA77A]/20 bg-[#26312A] text-[#DCE4D1] font-semibold">
                 <tr>
                   <th className="p-3">Dataset Name</th>
                   <th className="p-3">Primary Task</th>
@@ -395,26 +395,26 @@ export default function LanguageRegistryPage() {
                   <th className="p-3">Source & Access</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[#8DA77A]/15">
                 {datasets.map((d) => (
                   <tr key={d.id} className="hover:bg-white/[0.02]">
-                    <td className="p-3 font-semibold text-white">
+                    <td className="p-3 font-semibold text-[#F3F0E7]">
                       <div>{d.name}</div>
-                      <div className="text-[10px] text-[#A9AEC5]">{d.source}</div>
+                      <div className="text-[10px] text-[#DCE4D1]/70">{d.source}</div>
                     </td>
                     <td className="p-3">
-                      <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[10px] font-mono">
+                      <span className="rounded bg-[#26312A] border border-[#8DA77A]/20 px-2 py-0.5 text-[10px] font-mono text-[#DCE4D1]">
                         {d.task}
                       </span>
                     </td>
                     <td className="p-3">
-                      <span className="text-[11px] text-amber-200/90 font-mono">
+                      <span className="text-[11px] text-[#B9A77D] font-mono">
                         {d.license}
                       </span>
                     </td>
                     <td className="p-3">
                       <div>{d.totalHoursEstimate}</div>
-                      <div className="text-[10px] text-[#A9AEC5]">
+                      <div className="text-[10px] text-[#DCE4D1]/70">
                         {d.languagesCovered.slice(0, 3).join(", ")}
                         {d.languagesCovered.length > 3 && ` +${d.languagesCovered.length - 3} more`}
                       </div>
@@ -424,7 +424,7 @@ export default function LanguageRegistryPage() {
                         href={d.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-blue-400 hover:underline"
+                        className="inline-flex items-center gap-1 text-[#8DA77A] hover:underline"
                       >
                         <span>Access Dataset</span>
                         <ExternalLink className="h-3 w-3" />

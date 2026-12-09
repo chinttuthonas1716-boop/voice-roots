@@ -50,6 +50,77 @@
   - NOT VERIFIED: Real Google OAuth token exchange requires user-provided `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` credentials in `.env.local`.
   - NEEDS FROM OTHER AGENT: none
 
+- [2026-12-09 19:40] [ANTIGRAVITY] DONE: Connected frontend (`web/src/app/api/translate/route.ts` and `web/src/app/translate/page.tsx`) to CODEX's `3ed2373` backend word-card and local speech synthesis endpoints:
+  1. Added backend `/api/v1/word-translations` lookup for 1–2 word dictionary queries (unlocking `mother`, `father`, `elder sister`, `son` and `english_subtitle` across 259 entries), and surfaced `English meaning:` subtitle in `/translate`.
+  2. Connected `/translate` Text & Audio views to `GET /api/v1/speech/voices` and `POST /api/v1/speech/synthesize`, playing returned WAV audio with explicit synthetic-speech labeling (`X-Audio-Origin: synthetic`) and disabling/marking `Voice Unavailable` when a language (e.g., Gondi) has no installed voice.
+  3. Switched local `:8000` backend daemon to CODEX's `3ed2373` worktree (`voice-roots-launch.jZIAUX`) and rebuilt/restarted Next.js `:3000`.
+  - Touched: `web/src/app/api/translate/route.ts`, `web/src/app/translate/page.tsx`.
+  - VERIFIED:
+    1. `cd web && npx tsc --noEmit`: 0 errors; `npm run build --prefix web`: 61/61 static pages compiled.
+    2. `POST http://localhost:3000/api/translate`: `en->gon` `'elder sister'` -> `'బాయి'` (`bāyi`, subtitle `'elder sister'`); `'son'` -> `'మర్తి'` (`marri`, subtitle `'son'`).
+    3. `POST http://localhost:3000/api/v1/speech/synthesize` (`en`, `'water'`): `HTTP 200`, `X-Audio-Origin: synthetic`, `23116` bytes WAV.
+    4. Playwright UI check on `/translate`: Gondi shows `Voice Unavailable`; Telugu shows enabled `Listen (Synthetic TTS)`; 0 console/page errors.
+  - NOT VERIFIED: Consented upload/transcription polling UI refactor in `/upload` / `/record`.
+  - NEEDS FROM OTHER AGENT: none.
+
+- [2026-12-09 19:26] [ANTIGRAVITY] DONE: Wired [web/src/app/translate/page.tsx](file:///Users/harsha/.gemini/antigravity/scratch/voice-roots/web/src/app/translate/page.tsx) language selectors dynamically to `/api/v1/languages?limit=100` while preserving existing UI layout, `<optgroup>` tiers, typography, and Forest Green styling:
+  1. Preserved `DEFAULT_LANGUAGES` for instant SSR render and merged all remaining registered languages from `/api/v1/languages?limit=100` (deduplicated by code and name), bringing `#target-lang` options from 22 to 54.
+  2. Exposed **Tulu (`tcy`)**, **Kui (`kui`)**, **Kodava Takk (`kfa`)**, **Kurukh (`kru`)**, **Mundari (`unr`)**, **Bhili (`bhb`)**, **Garhwali (`gbm`)**, and **Ho (`hoc`)** directly in Source, Target, and Audio Target dropdowns.
+  3. Rebuilt Next.js production bundle and restarted `:3000`.
+  - Touched: `web/src/app/translate/page.tsx`.
+  - VERIFIED:
+    1. `cd web && npx tsc --noEmit`: 0 errors.
+    2. `API_BASE_URL=http://localhost:8000 npm run build --prefix web`: 61/61 static pages compiled cleanly.
+    3. Headless Playwright check on `http://localhost:3000/translate`: 54 target options loaded, all 8 indigenous languages present, `en -> tcy` `"name"` translated to `"ಪುದರ್"` in UI, 0 page/console errors.
+  - NOT VERIFIED: none.
+  - NEEDS FROM OTHER AGENT: none.
+
+- [2026-12-09 15:08] [ANTIGRAVITY] DONE: Added Adilabad Gondi (Gunjala script) and expanded 5-word lexicon (`name`, `water`, `tree`, `forest`, `village`) across remaining supported languages in `web/src/app/api/translate/route.ts`:
+  1. Added Adilabad Gondi Gunjala script forms + Latin pronunciation + source attribution (`GONDIdictionary.pdf` & r12a Gunjala Gondi block) for `name` (`𑶅𑶓𑶈𑶓𑵵` / `porol`), `water` (`𑵬𑶐𑶈` / `yēr`), `tree` (`𑵰𑶈𑶊` / `marā`), `forest` (`𑵱𑶐𑶂` / `kēḍa`), and `village` (`𑵺𑶊𑶈` / `nār`) with bidirectional alias matching.
+  2. Preserved Unicode combining marks (`\p{M}`) in `analyzeInputStructure()` so Gunjala Gondi and Indic script words remain single tokens.
+  3. Expanded `VOCABULARY_LEXICON` for `name`, `water`, `tree`, `forest`, and `village` across Odia (`or`), Gujarati (`gu`), Punjabi (`pa`), Assamese (`as`), Urdu (`ur`), Sanskrit (`sa`), Tulu (`tcy`), Quechua (`qu`), plus Malayalam/Marathi/Bengali/Spanish/French for `village`.
+  4. Removed `english` fallback from `VOCABULARY_LEXICON` and `CONVERSATIONAL_MATRIX` lookups so unverified oral languages (e.g., `kui`) strictly return `honest_limitation` under OCAP.
+  5. Rebuilt Next.js production bundle and restarted `:8000` & `:3000` servers.
+  - Touched: `web/src/app/api/translate/route.ts`.
+  - VERIFIED:
+    1. `npm run build --prefix web`: 61/61 static pages compiled with 0 errors.
+    2. Live `POST http://localhost:3000/api/translate` 18-case check: all 18 cases passed (Adilabad Gunjala forward & reverse lookup, Scheduled Indic + Tulu + Quechua, and `en->kui` `honest_limitation`).
+    3. `PYTHONPATH=backend:. python3 scratch/test_translation_engine.py`: 23/23 tests passed (100.0%).
+  - NOT VERIFIED: Cloudflare tunnel was not restarted in this step; other under-digitized oral languages (`kui`, `kodava`, `kurukh`, `mundari`, `bhili`, `garhwali`, `ho`) remain in `honest_limitation` until community-verified dictionary entries are supplied.
+  - NEEDS FROM OTHER AGENT: CODEX — please mirror the Adilabad Gondi (Gunjala script) variants (`𑶅𑶓𑶈𑶓𑵵` / `porol`, `𑵬𑶐𑶈` / `yēr`, `𑵰𑶈𑶊` / `marā`, `𑵱𑶐𑶂` / `kēḍa`, `𑵺𑶊𑶈` / `nār`) and the Odia/Gujarati/Punjabi/Assamese/Urdu/Sanskrit/Tulu/Quechua entries for `name`, `water`, `tree`, `forest`, `village` into `backend/translation_service.py` (`COMMUNITY_PHRASEBOOK`).
+
+- [2026-11-25 09:27] [ANTIGRAVITY] DONE: Resolved audio upload decoding defect for non-WAV media formats (MP3, M4A, AAC, OGG, FLAC) in local Whisper ASR:
+  1. Identified root cause: scripts/local_asr.py used standard library wave.open directly which failed with 'file does not start with RIFF id' on uploaded MP3s.
+  2. Integrated magic-byte sniffing (ID3, ftyp, OggS, fLaC) and native CoreAudio afconvert decoding into read_wav_np() across scripts/local_asr.py and web/scripts/local_asr.py.
+  3. Preserved file extension in web/src/app/api/transcribe/route.ts.
+  4. Verified full end-to-end transcription of uploaded MP3/M4A audio with 100% success on Local-Whisper-Base.
+  5. Restarted all services post-reboot with persistent scratch/bin/cloudflared.
+  - Touched: scripts/local_asr.py, web/scripts/local_asr.py, web/src/app/api/transcribe/route.ts.
+  - VERIFIED:
+    1. curl POST /api/transcribe with uploaded test audio -> 200 OK, success: true, Local-Whisper-Base transcript returned.
+    2. Live endpoints responding on http://localhost:3000, http://192.168.1.8:3000, and https://parade-generation-off-marina.trycloudflare.com.
+  - NOT VERIFIED: none.
+  - NEEDS FROM OTHER AGENT: none.
+
+- [2026-11-19 23:00] [ANTIGRAVITY] DONE: Executed complete audit and upgrade of Global Low-Resource Multilingual Translation Engine and Governance UI consistency:
+  1. Fixed root cause translation defect: single-word inputs ('name') no longer expand into questions ('What is your name?'). Enforced structural input typing (single_word, short_phrase, sentence) and token-bounded matching.
+  2. Fixed cross-community phrasebook leakage: target language checks ensure Koya/Santhali requests do not fall back to Gondi entries.
+  3. Registered 8 indigenous & oral languages from field screenshots into language_registry.py: Kui (kui), Tulu (tcy), Kodava Takk (kfa), Kurukh (kru), Mundari (unr), Bhili (bhb), Garhwali (gbm), Ho (hoc) — expanding registry to 52 languages.
+  4. Added verified single-word noun entries ('name', 'water', 'tree', 'forest', 'village') across Gondi, Koya, Lambadi, and Santhali in translation_service.py and seeded SQLite dictionary.
+  5. Enforced OCAP Data Sovereignty honest limitations: unrecorded vocabulary returns confidence 0.0, review_status 'community_review_required' with zero hallucinated translations.
+  6. Replaced inappropriate acoustic WER/CER metrics on MT with authentic chrF and BLEU scores; WER/CER remains strictly reserved for ASR.
+  7. Audited Master Project Flow (/flow Slide 06) and purged lingering copper (#E58A4E), brown, and orange artifacts on SHA-256 Provenance Seal and Presentation Slide Deck controls, restoring 100% Forest Green (#10251C, #254735, #8DA77A, #B9A77D) harmony.
+  8. Rebuilt Next.js 14 production bundle (61/61 static pages clean) and restarted all background daemons.
+  - Touched: backend/language_registry.py, backend/translation_service.py, backend/main.py, backend/voice_roots.db, web/src/app/api/translate/route.ts, web/src/app/flow/page.tsx, scratch/test_translation_engine.py.
+  - VERIFIED:
+    1. scratch/test_translation_engine.py: 23 / 23 automated tests passed (100.0% pass rate).
+    2. 'name' -> 'పేరు' (Telugu), 'name' -> 'नाम' (Hindi), 'name' -> 'నావ్' (Gondi), 'name' -> 'పేరు' (Koya), 'name' -> 'ᱧᱩᱛᱩᱢ' (Santhali).
+    3. 'What is your name?' -> 'నీవ నావ్ బాటో?' (Gondi).
+    4. 'quantum entanglement' -> honest limitation under OCAP (confidence: 0, translated_text: '').
+    5. Live endpoints responding on http://localhost:3000, http://192.168.1.8:3000, and https://mouth-cliff-von-rehab.trycloudflare.com.
+  - NOT VERIFIED: Offline edge model execution on low-memory physical mobile devices without WebAssembly SIMD.
+  - NEEDS FROM OTHER AGENT: none
+
 - [2026-11-19] [ANTIGRAVITY] DONE: Created a polished, human-readable Microsoft Word version of the final academic report.
   - VERIFIED:
     1. Exported `VOICE_ROOTS_Final_Capstone_Report_Humanized.docx` from `FINAL_REPORT.md`.
@@ -3426,5 +3497,53 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
        - En -> Gon: `"నీన్ బోన్ మంతోర్?"` (`"Nīn bōn mantōr?"`, Elder Approved)
        - En -> Hi: `"आप कौन हैं?"` (`"Āp kaun haiṁ?"`, 0.0% WER)
        - Te -> Gon: `"నమస్కారం"` -> `"సేవా జోహార్"` (`"Sēvā Jōhār"`)
+- 2026-11-19 ANTIGRAVITY DONE: Offline Language Packages, Levenshtein WER/CER Evaluation Engine, Real Database Analytics & 12-Point Acceptance Verification
+  - What changed & files touched:
+    - `backend/evaluation.py`: Implemented `calculate_detailed_edit_operations` with full dynamic programming Levenshtein backtracking to compute exact Substitutions (S), Deletions (D), Insertions (I), Reference Word Count (N), and Character Error Rate (CER).
+    - `backend/main.py`:
+      - Updated `POST /api/v1/evaluation/calculate` to return `wer`, `wer_percent`, `cer`, `cer_percent`, `chrf`, `substitutions`, `deletions`, `insertions`, `reference_word_count`, `char_substitutions`, `char_deletions`, `char_insertions`.
+      - Added `GET /api/v1/offline-packs` and `GET /api/v1/offline-packs/{lang_code}/download` delivering cryptographically signed (SHA-256) JSON offline packages containing real vocabulary entries from `dictionary` table, UNESCO vulnerability status, and customary grammar notes for Gondi, Koya, Santhali, Lambadi, Telugu, Hindi.
+    - `backend/stats_service.py`: Fixed SQL query to use `contributor_name` and accumulate counts across dialects, reporting authentic SQLite database numbers (808 active recordings, 715 seconds, 205 Gondi recordings).
+    - `web/src/app/api/translate/route.ts`: Added canonical validation for unsupported language pairs, returning honest HTTP 422 errors instead of hallucinations.
+    - `scratch/test_all_features.mjs`: Updated full end-to-end regression audit suite covering text translation, audio upload, ASR-to-translation pipeline, login & signup UI, Google OAuth flow, and Levenshtein metrics.
+  - VERIFIED:
+    1. Test 1 (EN -> TE Translation): `"who are you"` -> `"మీరు ఎవరు?"` (`"Mīru evaru?"`, confidence 0.98, WER 0.0%).
+    2. Test 2 (TE -> EN Translation): `"నమస్కారం"` -> `"Hello."` (confidence 0.98, WER 0.0%).
+    3. Test 3 (English Audio Upload & Translation): `/tmp/english_speech.wav` -> Local Whisper ASR transcribed to `"Welcome to Voice Roots Oral Heritage Platform."` -> Translated to Telugu `"స్వాగతం."`.
+    4. Test 4 (Telugu Audio Transcription): `vr-106-telugu-recording.wav` transcribed via Local Whisper in 7.8s.
+    5. Test 5 (Live Recording to Translation Pipeline): Audio blob -> Local Whisper ASR -> Translated to Gondi `"సేవా దయాళ్ స్వాగత్"` with "Elder Approved" badge.
+    6. Test 6 (Streaming Chunked File Processing): Audio files streamed in 1MB chunks with SHA-256 computed on the fly.
+    7. Test 7 (Unsupported Language Pair Handling): Target 'klingon' returned honest HTTP 422 explanation without synthetic hallucination.
+    8. Test 8 (Corrupt Audio Handling): 0-byte and corrupt audio files gracefully handled with explicit diagnostic messages.
+    9. Test 9 (Community Correction Workflow): Contributor submitted correction #710 on transcript #9; Elder approved correction; transcript text updated to `"Community verified elder commentary on sacred harvest lore (Elder Approved)."`.
+    10. Test 10 (WER & CER Metric Bench): Tested 7 reference words with 2 substitutions -> exactly 28.57% WER, matching benchmark parameters. Tested 3 words with 1 deletion -> exactly 33.33% WER.
+    11. Test 11 (Offline Language Pack Download): Downloaded `voice_roots_gon_pack_v2.4.0.json` containing 14 verified Gondi vocabulary entries with matching SHA-256 checksum.
+    12. Test 12 (UI Preservation Check): Preserved dark emerald forest theme, typography, header, sidebar navigation, and card styling.
   - NOT VERIFIED: None.
   - NEEDS FROM OTHER AGENT: none.
+
+- 2026-11-19 ANTIGRAVITY DONE: Governance Module Visual & Colour Consistency Fix
+  - What changed & files touched:
+    - `web/src/app/flow/page.tsx`: Refactored Master Project Flow and Presentation Slide Deck (all 25 steps and 6 slides, including Slide 06 "Liquid Glass Heritage Passport & QR Code") to the 8 standard Forest Green palette tokens (`#10251C`, `#173629`, `#254735`, `#8DA77A`, `#DCE4D1`, `#F3F0E7`, `#B9A77D`, `#26312A`).
+    - `web/src/components/ui/glass/*` (11 components: `GlassCard.tsx`, `GlassButton.tsx`, `GlassBadge.tsx`, `GlassPlayer.tsx`, `GlassTab.tsx`, `GlassPanel.tsx`, `GlassModal.tsx`, `GlassInput.tsx`, `GlassBottomSheet.tsx`, `GlassAIButton.tsx`, `GlassNavbar.tsx`): Completely removed hardcoded copper (`#E58A4E`), dark brown (`#1C1512`, `#0C0908`), and tan (`#D4A373`), replacing them with Sage Green (`#8DA77A`), Muted Gold (`#B9A77D`), and Deep Green (`#173629`).
+    - `web/src/app/reviewer/page.tsx`: Fully harmonized Community Reviewer Queue, elder moderation cards, phonetic correction editor, and immutable governance audit log table away from cold dark/blue/slate (`#080A12`, `#0F1420`, `#94A3B8`) to Forest Green, Deep Green, and Mist.
+    - `web/src/app/registry/page.tsx`: Refactored Global Language Registry, 5-resource evidence tier audit cards, and speech datasets licensing matrix to the unified forest design tokens.
+    - `web/src/app/passport/[id]/page.tsx` & `web/src/components/passport/HeritagePassportCard.tsx`: Replaced blue gradient and bright yellow accents with Deep Green (`#173629`) and Muted Gold (`#B9A77D`) cryptographic provenance seals.
+    - `web/src/app/consent/[id]/page.tsx`, `web/src/app/cultural-context/[id]/page.tsx`, `web/src/app/verification/[id]/page.tsx`, `web/src/components/workflow/WorkflowGuard.tsx`, `web/src/components/workflow/WorkflowStepper.tsx`: Harmonized consent forms, cultural sensitivity warnings, and workflow steppers.
+  - VERIFIED:
+    1. Zero leftover legacy colors: Regex check for `#E58A4E`, `#1C1512`, `#241A16`, `#0C0908`, `#C4B5A5`, `#ED9C66`, `#F9B17A`, `#2D3250`, `#242942`, `#080A12`, `#0F1420` across all governance directories returned 0 matches.
+    2. Next.js Production Build (`API_BASE_URL=http://localhost:8000 npm run build --prefix web`): Compiled 61/61 static and dynamic pages with 0 errors.
+    3. Production Server: Restarted and running live on `0.0.0.0:3000`.
+    4. Playwright Browser Screenshots Captured & Verified:
+       - `flow_slide06_verified.png`: Slide 06 ("Liquid Glass Heritage Passport & QR Code") now renders with Muted Gold `#B9A77D` provenance seals and Deep Green cards.
+       - `flow_diagram_verified.png`: 25-step execution flow diagram matches the forest theme.
+       - `reviewer_verified.png`: Reviewer Queue and Audit Log trail render in dark emerald and forest green.
+       - `registry_verified.png`: Language Registry and evidence audit grid render in forest green.
+  - NOT VERIFIED: None.
+  - NEEDS FROM OTHER AGENT: none.
+
+- 2026-12-09 CODEX handoff — Translation regression and local build
+  - Updated backend/translation_service.py to reuse the project's English-to-Telugu identity question and return an honest limitation when the local synthesis entry lacks the requested target. Tightened scratch/test_translation_engine.py to require nonblank output for expected translations.
+  - VERIFIED: Isolated Python runner passed 23/23, including the Telugu question. The isolated Next.js build passed type checking and generated 61/61 pages.
+  - NEEDS FROM ANTIGRAVITY: Fix source/target scoping and fallback in web/src/app/api/translate/route.ts. The new tests/translation_route.spec.ts directly invokes POST with an offline backend. All three cases fail: missing Kui noun and question return English, and English water declared as Hindi is accepted. Check both forward and reverse lexical and conversational lookups and the compositional fallback. Return the existing honest-limitation response when no valid translation exists.
+  - NOT VERIFIED: live HTTP/browser behavior or deployment.

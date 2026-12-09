@@ -57,27 +57,27 @@ export const GlassModal: React.FC<GlassModalProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0C0908]/80 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-200"
+        className="fixed inset-0 bg-[#10251C]/85 backdrop-blur-md transition-opacity animate-in fade-in-0 duration-200"
         onClick={onClose}
       />
 
       {/* Modal Card */}
       <div
-        className={`relative w-full ${maxWidthClasses[maxWidth]} rounded-3xl bg-[#1C1512]/90 border border-white/15 backdrop-blur-2xl shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] overflow-hidden z-10 animate-in zoom-in-95 duration-200`}
+        className={`relative w-full ${maxWidthClasses[maxWidth]} rounded-3xl bg-[#173629]/95 border border-[#8DA77A]/30 backdrop-blur-2xl shadow-[0_24px_64px_-12px_rgba(0,0,0,0.8)] overflow-hidden z-10 animate-in zoom-in-95 duration-200`}
       >
         {/* Specular sheen */}
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
+        <div className="flex items-center justify-between px-6 py-5 border-b border-[#8DA77A]/20">
           <div>
             {title && (
-              <h2 className="text-lg font-semibold text-[#F7F3EE] tracking-tight">
+              <h2 className="text-lg font-semibold text-[#F3F0E7] tracking-tight">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="text-xs text-[#C4B5A5] mt-0.5">{subtitle}</p>
+              <p className="text-xs text-[#DCE4D1] mt-0.5">{subtitle}</p>
             )}
           </div>
           <GlassButton
@@ -87,7 +87,7 @@ export const GlassModal: React.FC<GlassModalProps> = ({
             aria-label="Close dialog"
             className="w-9 h-9 min-w-[36px] min-h-[36px] rounded-lg"
           >
-            <X className="w-4 h-4 text-[#C4B5A5] hover:text-[#F7F3EE]" />
+            <X className="w-4 h-4 text-[#DCE4D1] hover:text-[#F3F0E7]" />
           </GlassButton>
         </div>
 
@@ -96,7 +96,7 @@ export const GlassModal: React.FC<GlassModalProps> = ({
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/10 bg-white/[0.02]">
+          <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#8DA77A]/20 bg-[#254735]/30">
             {footer}
           </div>
         )}

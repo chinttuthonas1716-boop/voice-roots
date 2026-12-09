@@ -35,32 +35,32 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="text-xs font-medium text-[#C4B5A5] tracking-wide select-none"
+            className="text-xs font-medium text-[#DCE4D1] tracking-wide select-none"
           >
             {label}
           </label>
         )}
         <div className="relative flex items-center">
           {leftIcon && (
-            <div className="absolute left-3.5 text-[#C4B5A5]/70 pointer-events-none flex items-center">
+            <div className="absolute left-3.5 text-[#DCE4D1]/70 pointer-events-none flex items-center">
               {leftIcon}
             </div>
           )}
           <input
             id={inputId}
             ref={ref}
-            className={`w-full h-12 bg-white/[0.05] hover:bg-white/[0.08] border text-[#F7F3EE] placeholder-[#C4B5A5]/40 rounded-xl px-4 text-sm backdrop-blur-md transition-all duration-200 outline-none
+            className={`w-full h-12 bg-[#26312A] hover:bg-[#26312A]/90 border text-[#F3F0E7] placeholder-[#DCE4D1]/40 rounded-xl px-4 text-sm backdrop-blur-md transition-all duration-200 outline-none
               ${
                 leftIcon ? "pl-11" : "pl-4"
               } ${rightIcon ? "pr-11" : "pr-4"} ${
               error
                 ? "border-[#E05A6F]/60 focus:border-[#E05A6F] focus:ring-2 focus:ring-[#E05A6F]/20"
-                : "border-white/12 focus:border-[#E58A4E] focus:bg-white/[0.09] focus:ring-2 focus:ring-[#E58A4E]/25 focus:shadow-[0_0_20px_-3px_rgba(229,138,78,0.25)]"
+                : "border-[#8DA77A]/30 focus:border-[#8DA77A] focus:bg-[#26312A] focus:ring-2 focus:ring-[#8DA77A]/25 focus:shadow-[0_0_20px_-3px_rgba(141,167,122,0.25)]"
             } ${className}`}
             {...props}
           />
           {rightIcon && (
-            <div className="absolute right-3.5 text-[#C4B5A5]/70 flex items-center">
+            <div className="absolute right-3.5 text-[#DCE4D1]/70 flex items-center">
               {rightIcon}
             </div>
           )}
@@ -71,7 +71,7 @@ export const GlassInput = forwardRef<HTMLInputElement, GlassInputProps>(
             <span>{error}</span>
           </p>
         ) : helperText ? (
-          <p className="text-xs text-[#C4B5A5]/70 mt-0.5">{helperText}</p>
+          <p className="text-xs text-[#DCE4D1]/70 mt-0.5">{helperText}</p>
         ) : null}
       </div>
     );

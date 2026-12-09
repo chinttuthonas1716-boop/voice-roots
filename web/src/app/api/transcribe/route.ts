@@ -301,16 +301,32 @@ export async function POST(request: NextRequest) {
       const util = await import("util");
       const execFileAsync = util.promisify(execFile);
 
-      const tempAudioPath = path.join("/tmp", `vr_asr_${requestId}.wav`);
+      const ext = path.extname(file.name) || ".wav";
+      const tempAudioPath = path.join("/tmp", `vr_asr_${requestId}${ext}`);
       await fs.promises.writeFile(tempAudioPath, buffer);
 
-      const scriptPath = path.resolve("./scripts/local_asr.py");
-      const scriptFallback = path.resolve("./web/scripts/local_asr.py");
-      const chosenScript = fs.existsSync(scriptPath) ? scriptPath : scriptFallback;
+      const candidatePaths = [
+        path.resolve(process.cwd(), "scripts/local_asr.py"),
+        path.resolve(process.cwd(), "../scripts/local_asr.py"),
+        path.resolve(process.cwd(), "web/scripts/local_asr.py"),
+        "/Users/harsha/.gemini/antigravity/scratch/voice-roots/scripts/local_asr.py",
+        "/Users/harsha/.gemini/antigravity/scratch/voice-roots/web/scripts/local_asr.py",
+      ];
+      let chosenScript = "";
+      for (const p of candidatePaths) {
+        if (fs.existsSync(p)) {
+          chosenScript = p;
+          break;
+        }
+      }
 
-      if (fs.existsSync(chosenScript)) {
-        const { stdout } = await execFileAsync("python3", [chosenScript, tempAudioPath, requestedLang], {
+      if (chosenScript) {
+        const { stdout, stderr } = await execFileAsync("python3", [chosenScript, tempAudioPath, requestedLang], {
           timeout: 45000,
+          env: {
+            ...process.env,
+            PATH: `/Users/harsha/.gemini/antigravity/scratch/voice-roots/scratch/bin:${process.env.PATH || ""}`,
+          },
         });
 
         // Clean up temp file
@@ -335,7 +351,7 @@ export async function POST(request: NextRequest) {
         }
       }
     } catch (localErr) {
-      // Local Whisper unavailable; fall through to diagnostic response
+      console.error("Local Whisper ASR Error:", localErr);
     }
 
     // --- Provider E: Transparent Diagnostic Response when credentials are not configured ---

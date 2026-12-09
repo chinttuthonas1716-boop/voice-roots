@@ -35,7 +35,7 @@ interface LanguageOption {
   speechCode?: string;
 }
 
-const LANGUAGES: LanguageOption[] = [
+const DEFAULT_LANGUAGES: LanguageOption[] = [
   // Indigenous & Oral Heritage Languages (Community Translation Memory)
   { code: "gon", name: "Gondi", native: "గోండీ / 𑵶𑶍𑶕𑶛𑶗", family: "Central Dravidian", tier: "Community Memory", speechCode: "te-IN" },
   { code: "koy", name: "Koya", native: "కోయ", family: "South-Central Dravidian", tier: "Community Memory", speechCode: "te-IN" },
@@ -116,6 +116,11 @@ export default function TranslatePage() {
   const [limitationNote, setLimitationNote] = useState<string | null>(null);
 
   const [isTranslating, setIsTranslating] = useState(false);
+  const [languages, setLanguages] = useState<LanguageOption[]>(DEFAULT_LANGUAGES);
+  const [englishSubtitle, setEnglishSubtitle] = useState<string | null>(null);
+  const [supportedVoices, setSupportedVoices] = useState<string[]>([]);
+  const [isSynthesizing, setIsSynthesizing] = useState(false);
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -153,6 +158,55 @@ export default function TranslatePage() {
   const [audioCopied, setAudioCopied] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  // Fetch dynamic language catalog (52+ registered languages) while preserving default options
+  useEffect(() => {
+    fetch("/api/v1/languages?limit=100")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.languages || !Array.isArray(data.languages)) return;
+        const seenCodes = new Set(DEFAULT_LANGUAGES.map((l) => l.code.toLowerCase()));
+        const seenNames = new Set(DEFAULT_LANGUAGES.map((l) => l.name.toLowerCase()));
+        const merged = [...DEFAULT_LANGUAGES];
+
+        for (const item of data.languages) {
+          const code = String(item.code || "").trim().toLowerCase();
+          const name = String(item.name || "").trim();
+          const normName = name.toLowerCase();
+          if (!code || !name || seenCodes.has(code) || seenNames.has(normName)) continue;
+
+          // Map backend registry category to existing dropdown tier groups
+          let tier: LanguageOption["tier"] = "Global NLLB";
+          if (item.category === "indigenous" || code === "sat") {
+            tier = "Community Memory";
+          } else if (item.category === "scheduled" || code === "en") {
+            tier = "Neural IndicTrans2";
+          }
+
+          seenCodes.add(code);
+          seenNames.add(normName);
+          merged.push({
+            code,
+            name,
+            native: String(item.native || name),
+            family: String(item.family || "Registered Language"),
+            tier,
+          });
+        }
+        setLanguages(merged);
+      })
+      .catch(() => {});
+
+    // Fetch local speech synthesis voice capabilities
+    fetch("/api/v1/speech/voices")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.languages && Array.isArray(data.languages)) {
+          setSupportedVoices(data.languages.map((v: string) => String(v).toLowerCase()));
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Fetch initial history from server
   useEffect(() => {
     fetch("/api/translation/history?limit=10")
@@ -187,6 +241,8 @@ export default function TranslatePage() {
     setInputText(translatedText);
     setTranslatedText(inputText);
     setTransliteration(null);
+    setEnglishSubtitle(null);
+    setSpeechNotice(null);
     setReviewStatus(null);
     setBadgeLabel(null);
     setLimitationNote(null);
@@ -203,6 +259,8 @@ export default function TranslatePage() {
     if (!textToUse) {
       setTranslatedText("");
       setTransliteration(null);
+    setEnglishSubtitle(null);
+    setSpeechNotice(null);
       setReviewStatus(null);
       setBadgeLabel(null);
       setLimitationNote(null);
@@ -246,6 +304,8 @@ export default function TranslatePage() {
         const errData = await fallbackResp.json().catch(() => ({}));
         setTranslatedText("");
         setTransliteration(null);
+    setEnglishSubtitle(null);
+    setSpeechNotice(null);
         setReviewStatus("elder_review_required");
         setBadgeLabel("Elder Review Required");
         setLimitationNote(
@@ -276,6 +336,8 @@ export default function TranslatePage() {
     const tText = data.translated_text || data.translation || "Translation unavailable.";
     setTranslatedText(tText);
     setTransliteration(data.transliteration || data.pronunciation || null);
+    setEnglishSubtitle(data.english_subtitle || null);
+    setSpeechNotice(null);
     setTranslationId(data.id || null);
     setModelUsed(data.model || "IndicTrans2-1B-Multi-Instruct");
     setTranslationMethod(data.translation_method || "direct_neural");
@@ -326,15 +388,49 @@ export default function TranslatePage() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSpeak = () => {
-    if (!translatedText || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(translatedText);
-    const targetObj = LANGUAGES.find((l) => l.code === targetLang);
-    if (targetObj && targetObj.speechCode) {
-      utterance.lang = targetObj.speechCode;
+  const isVoiceSupported = (code: string) => {
+    if (supportedVoices.length === 0) return false;
+    const norm = code.toLowerCase();
+    return supportedVoices.includes(norm);
+  };
+
+  const playSynthesizedSpeech = async (textToSpeak: string, langCode: string) => {
+    if (!textToSpeak) return;
+    const norm = langCode.toLowerCase();
+    if (!isVoiceSupported(norm)) {
+      setSpeechNotice(`Synthetic voice unavailable for '${langCode}'.`);
+      return;
     }
-    window.speechSynthesis.speak(utterance);
+    setIsSynthesizing(true);
+    setSpeechNotice("Generating synthetic speech...");
+    try {
+      const resp = await fetch("/api/v1/speech/synthesize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: textToSpeak, language: norm }),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        setSpeechNotice(err.detail || "Synthetic voice unavailable for this language.");
+        return;
+      }
+      const origin = resp.headers.get("X-Audio-Origin") || "synthetic";
+      const blob = await resp.blob();
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => URL.revokeObjectURL(url);
+      await audio.play();
+      setSpeechNotice(`Playing ${origin} speech (${norm}) — not a community speaker recording.`);
+    } catch {
+      setSpeechNotice("Speech synthesis failed.");
+    } finally {
+      setIsSynthesizing(false);
+    }
+  };
+
+  const handleSpeak = () => {
+    if (!translatedText) return;
+    playSynthesizedSpeech(translatedText, targetLang);
   };
 
   const handleApplySample = (sample: typeof SAMPLE_PHRASES[0]) => {
@@ -505,7 +601,27 @@ export default function TranslatePage() {
     setAudioError(null);
 
     try {
-      const resp = await fetch("/api/translation/translate", {
+      // Primary call to enhanced multi-lingual translation router
+      const resp = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: audioTranscript.trim(),
+          sourceLang: audioSourceLang === "auto" ? "en" : audioSourceLang,
+          targetLang: audioTargetLang,
+        }),
+      });
+
+      if (resp.ok) {
+        const data = await resp.json();
+        setAudioTranslatedText(data.translated_text || data.translation || "");
+        setAudioTranslationId(data.id || null);
+        setAudioMtModel(data.model || "IndicTrans2-1B-Multi-Instruct");
+        return;
+      }
+
+      // Secondary fallback to backend FastAPI translation route
+      const fbResp = await fetch("/api/translation/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -515,8 +631,8 @@ export default function TranslatePage() {
         }),
       });
 
-      if (resp.status === 422) {
-        const errData = await resp.json().catch(() => ({}));
+      if (fbResp.status === 422) {
+        const errData = await fbResp.json().catch(() => ({}));
         setAudioTranslatedText("");
         setAudioError(
           errData.detail ||
@@ -525,31 +641,14 @@ export default function TranslatePage() {
         return;
       }
 
-      if (!resp.ok) {
-        const fbResp = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: audioTranscript.trim(),
-            sourceLang: audioSourceLang === "auto" ? "en" : audioSourceLang,
-            targetLang: audioTargetLang,
-          }),
-        });
-
-        if (!fbResp.ok) {
-          throw new Error("Translation request failed.");
-        }
-        const fbData = await fbResp.json();
-        setAudioTranslatedText(fbData.translated_text || fbData.translation || "");
-        setAudioTranslationId(fbData.id || null);
-        setAudioMtModel(fbData.model || "IndicTrans2-1B-Multi-Instruct");
-        return;
+      if (!fbResp.ok) {
+        throw new Error("Translation request failed.");
       }
 
-      const data = await resp.json();
-      setAudioTranslatedText(data.translated_text || data.translation || "");
-      setAudioTranslationId(data.id || null);
-      setAudioMtModel(data.model || "IndicTrans2-1B-Multi-Instruct");
+      const fbData = await fbResp.json();
+      setAudioTranslatedText(fbData.translated_text || fbData.translation || "");
+      setAudioTranslationId(fbData.id || null);
+      setAudioMtModel(fbData.model || "IndicTrans2-1B-Multi-Instruct");
     } catch (err: any) {
       setAudioError(err.message || "Translation failed. Please check pair support or try again.");
     } finally {
@@ -558,14 +657,8 @@ export default function TranslatePage() {
   };
 
   const handleSpeakAudio = () => {
-    if (!audioTranslatedText || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(audioTranslatedText);
-    const targetObj = LANGUAGES.find((l) => l.code === audioTargetLang);
-    if (targetObj && targetObj.speechCode) {
-      utterance.lang = targetObj.speechCode;
-    }
-    window.speechSynthesis.speak(utterance);
+    if (!audioTranslatedText) return;
+    playSynthesizedSpeech(audioTranslatedText, audioTargetLang);
   };
 
   const isCommunityVerified =
@@ -723,21 +816,21 @@ export default function TranslatePage() {
                   >
                     <option value="auto">✨ Auto-Detect Language</option>
                     <optgroup label="Oral Heritage (Community Translation Memory)">
-                      {LANGUAGES.filter((l) => l.tier === "Community Memory").map((l) => (
+                      {languages.filter((l) => l.tier === "Community Memory").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name} ({l.family})
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Scheduled Indic Languages (IndicTrans2)">
-                      {LANGUAGES.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
+                      {languages.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Global Languages">
-                      {LANGUAGES.filter((l) => l.tier === "Global NLLB").map((l) => (
+                      {languages.filter((l) => l.tier === "Global NLLB").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name}
                         </option>
@@ -769,21 +862,21 @@ export default function TranslatePage() {
                     className="w-full min-h-[50px] rounded-2xl border border-[#A6C48A]/30 bg-[#071A13] px-4 text-sm sm:text-base text-[#F5F3E9] focus:border-[#A6C48A] focus:outline-none"
                   >
                     <optgroup label="Oral Heritage (Community Translation Memory)">
-                      {LANGUAGES.filter((l) => l.tier === "Community Memory").map((l) => (
+                      {languages.filter((l) => l.tier === "Community Memory").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name} ({l.family})
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Scheduled Indic Languages (IndicTrans2)">
-                      {LANGUAGES.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
+                      {languages.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name}
                         </option>
                       ))}
                     </optgroup>
                     <optgroup label="Global Languages">
-                      {LANGUAGES.filter((l) => l.tier === "Global NLLB").map((l) => (
+                      {languages.filter((l) => l.tier === "Global NLLB").map((l) => (
                         <option key={l.code} value={l.code}>
                           {l.native} — {l.name}
                         </option>
@@ -911,6 +1004,11 @@ export default function TranslatePage() {
                           </div>
                         </div>
                       )}
+                      {englishSubtitle && (
+                        <div className="mt-2 text-xs text-[#DCE9D7]/75">
+                          <span className="font-semibold text-[#A6C48A]">English meaning:</span> {englishSubtitle}
+                        </div>
+                      )}
                     </div>
                   ) : (
                     <p className="text-[#DCE9D7]/40 italic text-sm">
@@ -1018,11 +1116,17 @@ export default function TranslatePage() {
                 <button
                   type="button"
                   onClick={handleSpeak}
-                  disabled={!translatedText}
+                  disabled={!translatedText || isSynthesizing || (supportedVoices.length > 0 && !isVoiceSupported(targetLang))}
                   className="flex-1 min-h-[46px] rounded-xl border border-[#A6C48A]/30 bg-[#1F5138]/50 hover:bg-[#1F5138] text-[#F5F3E9] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 text-sm font-medium"
                 >
                   <Volume2 className="h-4 w-4 text-[#A6C48A]" />
-                  <span>Listen / Pronounce</span>
+                  <span>
+                    {supportedVoices.length > 0 && !isVoiceSupported(targetLang)
+                      ? "Voice Unavailable"
+                      : isSynthesizing
+                      ? "Synthesizing..."
+                      : "Listen (Synthetic TTS)"}
+                  </span>
                 </button>
 
                 <button
@@ -1058,6 +1162,9 @@ export default function TranslatePage() {
                   <span>Community Verify</span>
                 </button>
               </div>
+              {speechNotice && (
+                <p className="text-[11px] text-[#A6C48A] px-1">{speechNotice}</p>
+              )}
             </div>
           </div>
         )}
@@ -1270,21 +1377,21 @@ export default function TranslatePage() {
                         className="w-full min-h-[46px] rounded-2xl border border-[#A6C48A]/30 bg-[#071A13] px-3.5 text-sm text-[#F5F3E9] focus:outline-none focus:border-[#A6C48A]"
                       >
                         <optgroup label="Scheduled Indic Languages (IndicTrans2)">
-                          {LANGUAGES.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
+                          {languages.filter((l) => l.tier === "Neural IndicTrans2").map((l) => (
                             <option key={l.code} value={l.code}>
                               {l.native} — {l.name}
                             </option>
                           ))}
                         </optgroup>
                         <optgroup label="Oral Heritage Languages (Community Translation Memory)">
-                          {LANGUAGES.filter((l) => l.tier === "Community Memory").map((l) => (
+                          {languages.filter((l) => l.tier === "Community Memory").map((l) => (
                             <option key={l.code} value={l.code}>
                               {l.native} — {l.name} ({l.family})
                             </option>
                           ))}
                         </optgroup>
                         <optgroup label="Global Languages">
-                          {LANGUAGES.filter((l) => l.tier === "Global NLLB").map((l) => (
+                          {languages.filter((l) => l.tier === "Global NLLB").map((l) => (
                             <option key={l.code} value={l.code}>
                               {l.native} — {l.name}
                             </option>
@@ -1338,10 +1445,15 @@ export default function TranslatePage() {
                       <button
                         type="button"
                         onClick={handleSpeakAudio}
-                        className="flex-1 py-2.5 rounded-xl border border-[#A6C48A]/30 bg-[#1F5138]/50 hover:bg-[#1F5138] text-[#F5F3E9] transition flex items-center justify-center gap-2 text-xs font-medium"
+                        disabled={isSynthesizing || (supportedVoices.length > 0 && !isVoiceSupported(audioTargetLang))}
+                        className="flex-1 py-2.5 rounded-xl border border-[#A6C48A]/30 bg-[#1F5138]/50 hover:bg-[#1F5138] text-[#F5F3E9] disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2 text-xs font-medium"
                       >
                         <Volume2 className="h-4 w-4 text-[#A6C48A]" />
-                        <span>Listen / Pronounce (TTS)</span>
+                        <span>
+                          {supportedVoices.length > 0 && !isVoiceSupported(audioTargetLang)
+                            ? "Voice Unavailable"
+                            : "Listen (Synthetic TTS)"}
+                        </span>
                       </button>
 
                       <button

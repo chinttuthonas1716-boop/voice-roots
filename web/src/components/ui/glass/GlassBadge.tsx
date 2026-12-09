@@ -25,19 +25,19 @@ export const GlassBadge: React.FC<GlassBadgeProps> = ({
 
   const variantClasses = {
     gold:
-      "bg-[#E58A4E]/15 text-[#E58A4E] border border-[#E58A4E]/30 shadow-[0_0_12px_rgba(229,138,78,0.20)]",
+      "bg-[#B9A77D]/15 text-[#B9A77D] border border-[#B9A77D]/35 shadow-[0_0_12px_rgba(185,167,125,0.20)]",
     amber:
-      "bg-[#E58A4E]/15 text-[#E58A4E] border border-[#E58A4E]/30 shadow-[0_0_12px_rgba(229,138,78,0.20)]",
+      "bg-[#B9A77D]/15 text-[#B9A77D] border border-[#B9A77D]/30 shadow-[0_0_12px_rgba(185,167,125,0.20)]",
     teal:
-      "bg-[#4E9F76]/15 text-[#4E9F76] border border-[#4E9F76]/30 shadow-[0_0_12px_rgba(78,159,118,0.20)]",
+      "bg-[#8DA77A]/15 text-[#8DA77A] border border-[#8DA77A]/30 shadow-[0_0_12px_rgba(141,167,122,0.20)]",
     violet:
-      "bg-[#D4A373]/15 text-[#D4A373] border border-[#D4A373]/30 shadow-[0_0_12px_rgba(212,163,115,0.20)]",
+      "bg-[#254735]/60 text-[#DCE4D1] border border-[#8DA77A]/30 shadow-[0_0_12px_rgba(141,167,122,0.15)]",
     emerald:
-      "bg-[#4E9F76]/15 text-[#4E9F76] border border-[#4E9F76]/30 shadow-[0_0_12px_rgba(78,159,118,0.20)]",
+      "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.20)]",
     danger:
       "bg-[#E05A6F]/15 text-[#E05A6F] border border-[#E05A6F]/30 shadow-[0_0_12px_rgba(224,90,111,0.20)]",
     neutral:
-      "bg-white/[0.08] text-[#C4B5A5] border border-white/12 shadow-[0_0_12px_rgba(0,0,0,0.25)]",
+      "bg-[#26312A] text-[#DCE4D1] border border-[#8DA77A]/20 shadow-[0_0_12px_rgba(0,0,0,0.25)]",
   };
 
   return (

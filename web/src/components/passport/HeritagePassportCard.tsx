@@ -54,23 +54,23 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
   };
 
   return (
-    <div className="mx-auto w-full max-w-4xl rounded-[32px] border-2 border-[#f5c518]/40 bg-gradient-to-b from-[#181D3B]/95 via-[#11152E]/95 to-[#0B0E20]/95 p-6 sm:p-10 shadow-2xl backdrop-blur-3xl text-primary-text relative overflow-hidden">
+    <div className="mx-auto w-full max-w-4xl rounded-[32px] border-2 border-[#B9A77D]/40 bg-gradient-to-b from-[#10251C]/95 via-[#173629]/95 to-[#10251C]/95 p-6 sm:p-10 shadow-2xl backdrop-blur-3xl text-primary-text relative overflow-hidden">
       {/* Guilloche Border Accent Glow */}
-      <div className="pointer-events-none absolute inset-0 border border-[#f5c518]/20 rounded-[30px] m-1" />
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#f5c518]/10 blur-[80px]" />
-      <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-[#35B7A5]/10 blur-[80px]" />
+      <div className="pointer-events-none absolute inset-0 border border-[#B9A77D]/25 rounded-[30px] m-1" />
+      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#B9A77D]/10 blur-[80px]" />
+      <div className="pointer-events-none absolute -left-20 -bottom-20 h-64 w-64 rounded-full bg-[#8DA77A]/10 blur-[80px]" />
 
       {/* Top Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#8DA77A]/20 pb-5">
         <div className="flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#f5c518]/20 border border-[#f5c518]/40 text-[#f5c518] shadow-glow">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-[#254735] border border-[#B9A77D]/40 text-[#B9A77D] shadow-glow">
             <span className="text-xl">📜</span>
           </div>
           <div>
-            <span className="font-mono text-[10px] font-bold tracking-[0.25em] text-[#f5c518] uppercase">
+            <span className="font-mono text-[10px] font-bold tracking-[0.25em] text-[#B9A77D] uppercase">
               Voice Roots International Registry
             </span>
-            <h3 className="text-2xl font-black tracking-wider text-white">
+            <h3 className="text-2xl font-black tracking-wider text-[#F3F0E7]">
               HERITAGE PASSPORT
             </h3>
           </div>
@@ -78,25 +78,25 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
 
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <span className="font-mono text-base font-black tracking-widest text-[#f5c518]">
+            <span className="font-mono text-base font-black tracking-widest text-[#B9A77D]">
               {record.recordId}
             </span>
-            <p className="text-[10px] font-mono text-secondary-text">ISO-OACP Preserved · 2026</p>
+            <p className="text-[10px] font-mono text-[#DCE4D1]">ISO-OACP Preserved · 2026</p>
           </div>
 
           <button
             type="button"
             onClick={copyPassportLink}
-            className="grid h-10 w-10 place-items-center rounded-xl border border-white/15 bg-white/5 text-secondary-text hover:text-white hover:bg-white/10 transition"
+            className="grid h-10 w-10 place-items-center rounded-xl border border-[#8DA77A]/20 bg-[#26312A] text-[#DCE4D1] hover:text-[#F3F0E7] hover:bg-[#173629] transition"
             title="Copy passport URL"
           >
-            {copied ? <Check className="h-4 w-4 text-leaf-green" /> : <Copy className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-white/10 py-3 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-2 border-b border-[#8DA77A]/20 py-3 overflow-x-auto scrollbar-none">
         {[
           { id: "front", label: "Front Document" },
           { id: "audio", label: "Acoustic Master" },
@@ -109,8 +109,8 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
             onClick={() => setActiveTab(tab.id as any)}
             className={`min-h-8 rounded-full px-4 text-xs font-bold transition whitespace-nowrap ${
               activeTab === tab.id
-                ? "bg-[#f5c518] text-obsidian shadow-lg"
-                : "text-secondary-text hover:text-white hover:bg-white/5"
+                ? "bg-[#254735] text-[#F3F0E7] border border-[#8DA77A]/40 shadow-lg"
+                : "text-[#DCE4D1] hover:text-[#F3F0E7] hover:bg-white/5"
             }`}
           >
             {tab.label}
@@ -123,7 +123,7 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
         <div className="space-y-6 pt-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-start">
             {/* Scannable QR Code */}
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-black/40 p-5 text-center space-y-3">
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-[#8DA77A]/20 bg-[#10251C]/60 p-5 text-center space-y-3">
               <div className="rounded-xl bg-white p-2.5 shadow-2xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -133,10 +133,10 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
                 />
               </div>
               <div className="space-y-0.5">
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-leaf-green font-bold">
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-400 font-bold">
                   <QrCode className="h-3 w-3" /> SCANNABLE AUDIT TOKEN
                 </span>
-                <p className="text-[10px] text-secondary-text font-mono truncate max-w-[160px]">
+                <p className="text-[10px] text-[#DCE4D1] font-mono truncate max-w-[160px]">
                   {record.qrToken}
                 </p>
               </div>
@@ -145,47 +145,47 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
             {/* Cultural Metadata */}
             <div className="sm:col-span-2 space-y-4">
               <div>
-                <span className="text-[10px] font-mono font-semibold uppercase text-secondary-text">
+                <span className="text-[10px] font-mono font-semibold uppercase text-[#DCE4D1]">
                   Oral Tradition / Cultural Artifact
                 </span>
-                <h4 className="text-2xl font-bold text-white">
+                <h4 className="text-2xl font-bold text-[#F3F0E7]">
                   {record.title}
                 </h4>
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-0.5">
-                  <span className="text-[10px] uppercase font-mono text-secondary-text">Original Spoken Language</span>
-                  <p className="font-bold text-white flex items-center gap-1.5">
-                    <Languages className="h-3.5 w-3.5 text-[#35B7A5]" /> {record.originalLanguage}
+                <div className="rounded-xl border border-[#8DA77A]/20 bg-[#26312A]/80 p-3 space-y-0.5">
+                  <span className="text-[10px] uppercase font-mono text-[#DCE4D1]">Original Spoken Language</span>
+                  <p className="font-bold text-[#F3F0E7] flex items-center gap-1.5">
+                    <Languages className="h-3.5 w-3.5 text-[#8DA77A]" /> {record.originalLanguage}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-0.5">
-                  <span className="text-[10px] uppercase font-mono text-secondary-text">Regional Dialect</span>
-                  <p className="font-bold text-white">{record.dialect || "Adilabad River Variety"}</p>
+                <div className="rounded-xl border border-[#8DA77A]/20 bg-[#26312A]/80 p-3 space-y-0.5">
+                  <span className="text-[10px] uppercase font-mono text-[#DCE4D1]">Regional Dialect</span>
+                  <p className="font-bold text-[#F3F0E7]">{record.dialect || "Adilabad River Variety"}</p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-0.5">
-                  <span className="text-[10px] uppercase font-mono text-secondary-text">Community Custodians</span>
-                  <p className="font-bold text-white">{record.community}</p>
+                <div className="rounded-xl border border-[#8DA77A]/20 bg-[#26312A]/80 p-3 space-y-0.5">
+                  <span className="text-[10px] uppercase font-mono text-[#DCE4D1]">Community Custodians</span>
+                  <p className="font-bold text-[#F3F0E7]">{record.community}</p>
                 </div>
 
-                <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-0.5">
-                  <span className="text-[10px] uppercase font-mono text-secondary-text">Geographic Locus</span>
-                  <p className="font-bold text-white">{record.region}</p>
+                <div className="rounded-xl border border-[#8DA77A]/20 bg-[#26312A]/80 p-3 space-y-0.5">
+                  <span className="text-[10px] uppercase font-mono text-[#DCE4D1]">Geographic Locus</span>
+                  <p className="font-bold text-[#F3F0E7]">{record.region}</p>
                 </div>
               </div>
 
               {/* Verification Status Pill */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f5c518]/30 bg-[#f5c518]/10 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#B9A77D]/35 bg-[#B9A77D]/10 p-3.5">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-[#f5c518]" />
+                  <ShieldCheck className="h-5 w-5 text-[#B9A77D]" />
                   <div>
-                    <span className="block text-[10px] font-mono font-bold text-[#f5c518] uppercase">
+                    <span className="block text-[10px] font-mono font-bold text-[#B9A77D] uppercase">
                       Provenance Certification
                     </span>
-                    <span className="text-xs font-bold text-white">
+                    <span className="text-xs font-bold text-[#F3F0E7]">
                       {record.verificationStatus.replace(/_/g, " ")}
                     </span>
                   </div>
@@ -195,7 +195,7 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
                   <button
                     type="button"
                     onClick={cycleVerification}
-                    className="rounded-full border border-[#f5c518]/40 bg-[#f5c518]/20 px-3 py-1 text-[11px] font-bold text-[#f5c518] hover:bg-[#f5c518]/30 transition"
+                    className="rounded-full border border-[#B9A77D]/40 bg-[#254735] px-3 py-1 text-[11px] font-bold text-[#B9A77D] hover:bg-[#173629] transition"
                   >
                     Cycle Status ↻
                   </button>
@@ -299,7 +299,7 @@ export function HeritagePassportCard({ record: initialRecord, interactive = true
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#f5c518]/30 bg-[#f5c518]/10 px-4 font-bold text-[#f5c518] hover:bg-[#f5c518]/20 transition"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#8DA77A]/35 bg-[#254735] px-4 font-bold text-[#F3F0E7] hover:bg-[#173629] transition"
           >
             <Printer className="h-3.5 w-3.5" /> Print / PDF
           </button>
