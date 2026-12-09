@@ -1,3 +1,5 @@
+import io
+import wave
 import json
 import os
 import uuid
@@ -25,6 +27,24 @@ def test_idempotent_sync_endpoint_success():
             "durationSeconds": 42.5,
         },
     }
+
+    story_id = str(uuid.uuid4())
+    payload["payload"]["storyId"] = story_id
+    assert client.post("/api/v1/sync/idempotent", json=payload).status_code == 409
+    wav = io.BytesIO()
+    with wave.open(wav, "wb") as audio:
+        audio.setparams((1, 2, 16000, 0, "NONE", ""))
+        audio.writeframes(bytes(320))
+    upload = client.post("/api/v1/audio/upload", data={
+        "title": "Synthetic sync fixture", "language": "en", "consent": "true",
+        "client_uuid": story_id,
+    }, files={"file": ("sync.wav", wav.getvalue(), "audio/wav")})
+    assert upload.status_code == 200, upload.text
+
+    mismatch = client.post("/api/v1/audio/upload", data={
+        "title": "Different audio", "language": "en", "consent": "true", "client_uuid": story_id,
+    }, files={"file": ("other.wav", wav.getvalue() + b"changed", "audio/wav")})
+    assert mismatch.status_code == 409
 
     # First request
     res1 = client.post("/api/v1/sync/idempotent", json=payload)

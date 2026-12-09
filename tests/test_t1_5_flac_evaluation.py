@@ -287,3 +287,23 @@ def test_audio_ingest_deduplication_reuses_dual_hashes(temp_audio_dir):
     assert data2["audio_filename"] == data1["audio_filename"]
     assert data2["audio_sha256"] == data1["audio_sha256"]
     assert data2["flac_sha256"] == data1["flac_sha256"]
+
+
+def test_upload_flac_preserves_original_container_bytes():
+    import hashlib
+
+    client = TestClient(app)
+    audio = io.BytesIO()
+    sf.write(audio, np.zeros(512), 16000, format="FLAC")
+    # A trailing tag distinguishes this container from a re-encoded copy.
+    original = audio.getvalue() + b"Voice Roots synthetic preservation fixture"
+    form = {"title": "Preservation test", "language": "en", "consent": "true", "privacy_level": "public"}
+    files = {"file": ("fixture.flac", original, "audio/flac")}
+    assert client.post("/api/v1/audio/upload", data={**form, "consent": "false"}, files=files).status_code == 400
+    response = client.post("/api/v1/audio/upload", data=form, files=files)
+    assert response.status_code == 200, response.text
+    record = response.json()
+    assert record["audio_sha256"] == hashlib.sha256(original).hexdigest()
+    download = client.get(record["audio_url"])
+    assert download.status_code == 200
+    assert download.content == original

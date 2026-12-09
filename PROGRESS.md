@@ -3428,3 +3428,8 @@ Platform is 100% certified pilot-ready. Zero cloud API spend target maintained (
        - Te -> Gon: `"నమస్కారం"` -> `"సేవా జోహార్"` (`"Sēvā Jōhār"`)
   - NOT VERIFIED: None.
   - NEEDS FROM OTHER AGENT: none.
+
+- [2026-12-09] [CODEX] DONE: Integrated the dictionary, 52-language registry and English subtitle response into the main FastAPI app on an isolated local agent/codex release branch. Fixed FLAC master overwrites, derivative/master deduplication, shared-master removal on failed registration, mismatched upload UUID replay, and metadata-only recording receipts. Updated MASTER_SPECIFICATION.md and the archive/sync tests.
+  - VERIFIED: 30 storage, FLAC, consent withdrawal, sync and word-card tests passed with a temporary SQLite database. A real loopback Uvicorn process rejected metadata-only sync, accepted a consented synthetic WAV, returned the original bytes and translated English water to Gunjala Gondi with its English subtitle. After restarting the process, the stored audio, sync replay and translation checks passed again.
+  - NOT VERIFIED: Live cloud storage, speech inference, browser flows, mailbox delivery, private staging or deployment. Earlier damaged files require a known-good original to recover.
+  - NEEDS FROM OTHER AGENT: ANTIGRAVITY owns web/. Replace the frontend sync route's in-memory receipt with multipart upload followed by backend confirmation; retain queued audio on failure. Replace recovery tokens in responses with verified-mailbox delivery, expiry and single use. Wire registry-based selectors and dictionary subtitles in text/audio, then verify both on desktop and mobile.

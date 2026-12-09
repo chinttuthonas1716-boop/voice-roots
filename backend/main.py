@@ -119,6 +119,7 @@ from search_service import (
     reindex_all_search,
     sync_transcript_fts,
 )
+from app.word_cards import router as word_cards_router
 from storage_service import (
     create_storage_provider,
 )
@@ -751,6 +752,8 @@ app = FastAPI(
     description="Rooting Oral Languages in Text with AI — Core Backend API",
     version="2.0.0",
 )
+
+app.include_router(word_cards_router)
 
 # Initialize observability, structured logging, and error tracking (T3.4)
 monitoring_service.configure_structured_logging()
@@ -1900,13 +1903,14 @@ def _audio_format(prefix: bytes) -> str | None:
     return None
 
 
-async def _store_audio_upload(file: UploadFile) -> tuple[str, int, str, str | None]:
+async def _store_audio_upload(file: UploadFile) -> tuple[str, int, str, str | None, bool]:
     """Stream a bounded upload to a temporary file, evaluate FLAC losslessness, and preserve it."""
     os.makedirs(AUDIO_STORAGE, exist_ok=True)
     fd, temp_path = tempfile.mkstemp(prefix=".upload-", dir=AUDIO_STORAGE)
     digest = hashlib.sha256()
     size = 0
     prefix = b""
+    flac_master_path: str | None = None
     try:
         with os.fdopen(fd, "wb") as output:
             os.chmod(temp_path, 0o600)
@@ -1956,11 +1960,6 @@ async def _store_audio_upload(file: UploadFile) -> tuple[str, int, str, str | No
                 detail="The file extension does not match the audio content.",
             )
 
-        # Compute SHA-256 digest on temporary file before storing
-        digest = hashlib.sha256()
-        with open(temp_path, "rb") as f:
-            while chunk := f.read(65536):
-                digest.update(chunk)
         sha256_hash = digest.hexdigest()
 
         # Ingest Deduplication: reuse master if identical audio already exists in database AND on storage
@@ -1969,23 +1968,22 @@ async def _store_audio_upload(file: UploadFile) -> tuple[str, int, str, str | No
             with get_db_connection() as conn:
                 cur = conn.cursor()
                 cur.execute(
-                    "SELECT audio_filename, file_size_bytes, audio_sha256, flac_sha256, storage_backend FROM transcripts WHERE (audio_sha256 = ? OR flac_sha256 = ?) AND archived_at IS NULL LIMIT 1",
-                    (sha256_hash, sha256_hash),
+                    "SELECT audio_filename, file_size_bytes, audio_sha256, flac_sha256, storage_backend FROM transcripts WHERE audio_sha256 = ? AND archived_at IS NULL LIMIT 1",
+                    (sha256_hash,),
                 )
                 existing = cur.fetchone()
-                if existing and existing["audio_filename"] and storage_prov.file_exists(existing["audio_filename"]):
+                if detected_format != "flac" and existing and existing["audio_filename"] and storage_prov.file_exists(existing["audio_filename"]):
                     logger.info("SHA-256 dedupe: audio master %s already exists as %s. Reusing master.", sha256_hash, existing["audio_filename"])
                     if os.path.exists(temp_path):
                         os.remove(temp_path)
-                    return existing["audio_filename"], existing["file_size_bytes"] or size, existing["audio_sha256"] or sha256_hash, existing["flac_sha256"]
+                    return existing["audio_filename"], existing["file_size_bytes"] or size, existing["audio_sha256"] or sha256_hash, existing["flac_sha256"], False
         except Exception as _dedupe_err:
             logger.debug("Deduplication check bypassed: %s", _dedupe_err)
 
         # T1.5: Convert uploads to FLAC on ingest and prove losslessness by comparing decoded samples
         flac_sha256: str | None = None
-        flac_master_path: str | None = None
         try:
-            if detected_format in ("wav", "flac"):
+            if detected_format == "wav":
                 from backend.flac_service import convert_to_flac_and_verify
                 flac_res = convert_to_flac_and_verify(temp_path, allow_non_lossless_fallback=False)
                 if flac_res.is_lossless:
@@ -2010,16 +2008,17 @@ async def _store_audio_upload(file: UploadFile) -> tuple[str, int, str, str | No
                 flac_filename = f"{os.path.splitext(filename)[0]}.flac"
                 provider.store_file(flac_master_path, flac_filename, content_type="audio/flac")
             except Exception as _flac_store_err:
+                flac_sha256 = None
                 logger.debug("FLAC secondary storage bypass: %s", _flac_store_err)
             finally:
                 if os.path.exists(flac_master_path):
                     os.remove(flac_master_path)
 
-        return stored_filename, stored_size, sha256_hash, flac_sha256
-    except Exception:
-        if os.path.exists(temp_path):
-            os.remove(temp_path)
-        raise
+        return stored_filename, stored_size, sha256_hash, flac_sha256, True
+    finally:
+        for path in (temp_path, flac_master_path):
+            if path and os.path.exists(path):
+                os.remove(path)
 
 
 _UPLOAD_RATE_LIMIT_LOCK = threading.Lock()
@@ -2101,10 +2100,22 @@ async def upload_audio(
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM transcripts WHERE uuid_id = ? AND archived_at IS NULL", (client_uuid,))
             existing = cursor.fetchone()
-            if existing:
-                return dict(existing)
+        if existing:
+            candidate = hashlib.sha256()
+            size = 0
+            while chunk := await upload_file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_AUDIO_SIZE_BYTES:
+                    raise HTTPException(status_code=413, detail="Audio exceeds upload limit.")
+                candidate.update(chunk)
+            provider = create_storage_provider(storage_dir=AUDIO_STORAGE)
+            if existing["audio_sha256"] != candidate.hexdigest():
+                raise HTTPException(status_code=409, detail="Upload ID already used for different audio.")
+            if not provider.file_exists(existing["audio_filename"]):
+                raise HTTPException(status_code=409, detail="Previously uploaded audio is missing from storage.")
+            return {**dict(existing), "success": True, "filename": existing["audio_filename"]}
 
-    unique_filename, file_size, audio_sha256, flac_sha256 = await _store_audio_upload(upload_file)
+    unique_filename, file_size, audio_sha256, flac_sha256, owns_new_master = await _store_audio_upload(upload_file)
 
     audio_url = f"/storage/audio/{unique_filename}"
     unique_uuid = client_uuid or str(uuid.uuid4())
@@ -2222,12 +2233,15 @@ async def upload_audio(
             if cursor.lastrowid is None:
                 raise RuntimeError("Failed to obtain transcript ID after insert.")
             transcript_id = int(cursor.lastrowid)
-            _sync_transcript_to_search(transcript_id)
     except Exception:
-        stored_path = os.path.join(AUDIO_STORAGE, unique_filename)
-        if os.path.exists(stored_path):
-            os.remove(stored_path)
+        if owns_new_master:
+            provider = create_storage_provider(storage_dir=AUDIO_STORAGE)
+            provider.delete_file(unique_filename)
+            if flac_sha256:
+                provider.delete_file(os.path.splitext(unique_filename)[0] + ".flac")
         raise
+
+    _sync_transcript_to_search(transcript_id)
 
     if transcription_consent:
         background_tasks.add_task(process_saved_transcription, transcript_id)
@@ -3472,6 +3486,8 @@ def translate_text_endpoint(payload: TranslateRequest):
             "source_text": result.source_text,
             "original_text": result.source_text,
             "translated_text": result.translated_text,
+            "english_subtitle": result.english_subtitle,
+            "transliteration": result.transliteration,
             "translation": result.translated_text,
             "source_language": result.source_language,
             "target_language": result.target_language,
@@ -7472,7 +7488,7 @@ def api_get_learner_analytics(learner_id: str):
 class IdempotentSyncRequest(BaseModel):
     clientOperationId: str | None = None
     client_operation_id: str | None = None
-    actionType: str = "SYNC_RECORDING"
+    actionType: str | None = None
     action_type: str = "SYNC_RECORDING"
     payload: dict[str, Any] = {}
 
@@ -7486,8 +7502,21 @@ def api_idempotent_sync(req: IdempotentSyncRequest):
 
     act_type = req.actionType or req.action_type or "SYNC_RECORDING"
 
+    story_id = req.payload.get("storyId") or req.payload.get("story_id")
     with get_db_connection() as conn:
         cursor = conn.cursor()
+        cursor.execute("BEGIN IMMEDIATE")
+        if act_type.casefold() in {"sync_recording", "save_recording"}:
+            cursor.execute(
+                "SELECT audio_filename FROM transcripts WHERE uuid_id = ? "
+                "AND archived_at IS NULL AND consent_at IS NOT NULL AND audio_sha256 IS NOT NULL",
+                (story_id,),
+            )
+            master = cursor.fetchone()
+            provider = create_storage_provider(storage_dir=AUDIO_STORAGE)
+            if not master or not master["audio_filename"] or not provider.file_exists(master["audio_filename"]):
+                raise HTTPException(status_code=409, detail="Upload the consented audio before confirming sync.")
+
         cursor.execute(
             "SELECT * FROM idempotent_sync_operations WHERE client_operation_id = ?",
             (op_id,),
@@ -7495,6 +7524,8 @@ def api_idempotent_sync(req: IdempotentSyncRequest):
         existing = cursor.fetchone()
         if existing:
             cached_result = json.loads(existing["result_json"])
+            if cached_result.get("actionType") != act_type or (story_id and cached_result.get("storyId") != story_id):
+                raise HTTPException(status_code=409, detail="Operation ID belongs to another action.")
             return {
                 "success": True,
                 "idempotentReplay": True,
