@@ -5,6 +5,7 @@ WORKDIR /app
 # Install system dependencies for audio handling and compiling
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    espeak-ng \
     ffmpeg \
     libsndfile1 \
     curl \

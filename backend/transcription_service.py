@@ -109,6 +109,9 @@ class OpenAITranscriptionProvider(BaseTranscriptionProvider):
             raise TranscriptionProviderError(
                 "The hosted transcription API accepts audio files up to 25 MB. Compress or split this recording before retrying."
             )
+        whisper_lang = _resolve_whisper_language(language)
+        if language and not whisper_lang:
+            raise TranscriptionProviderError("No supported Whisper language for this selection. A speaker transcript is needed.")
         try:
             with open(audio_path, "rb") as audio_file:
                 create_kwargs: dict[str, Any] = {
@@ -116,7 +119,6 @@ class OpenAITranscriptionProvider(BaseTranscriptionProvider):
                     "file": audio_file,
                     "response_format": "json",
                 }
-                whisper_lang = _resolve_whisper_language(language)
                 if whisper_lang:
                     create_kwargs["language"] = whisper_lang
                 response = self._client.audio.transcriptions.create(**create_kwargs)
@@ -170,9 +172,11 @@ class LocalWhisperTranscriptionProvider(BaseTranscriptionProvider):
             raise TranscriptionNotConfiguredError(
                 "Local Whisper requires ffmpeg on the backend PATH. On macOS, install it with `brew install ffmpeg`; no transcript was generated."
             )
+        whisper_lang = _resolve_whisper_language(language)
+        if language and not whisper_lang:
+            raise TranscriptionProviderError("No supported Whisper language for this selection. A speaker transcript is needed.")
         model = self._load_model()
         transcribe_kwargs: dict[str, Any] = {"fp16": False}
-        whisper_lang = _resolve_whisper_language(language)
         if whisper_lang:
             transcribe_kwargs["language"] = whisper_lang
         try:

@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
 
+from app.word_cards import lookup_word
 from language_registry import is_oral_or_endangered, language_registry
 
 logger = logging.getLogger(__name__)
@@ -60,6 +61,8 @@ class TranslationResult:
     review_status: str = "unreviewed_draft"  # "unreviewed_draft", "elder_approved", "community_verified", "honest_limitation"
     badge_label: str = "Draft (Unreviewed)"  # "AI Generated – Unreviewed", "Community Verified", "Elder Approved", "Honest Limitation"
     provenance_hash: str | None = None
+    transliteration: str | None = None
+    english_subtitle: str | None = None
 
 
 class UnsupportedLanguagePairError(ValueError):
@@ -288,6 +291,146 @@ COMMUNITY_PHRASEBOOK: list[dict[str, Any]] = [
         },
     },
     {
+        "id": "gon_noun_name",
+        "lang": "gon",
+        "dialect": "Pan-Gondi / Central Gondi",
+        "cultural_context": "Personal, clan, or totem lineage name (Nav / Parl).",
+        "variants": {
+            "en": ["name", "personal name", "clan name"],
+            "te": ["పేరు"],
+            "hi": ["नाम"],
+            "gon": ["నావ్", "పర్ల్", "नाव", "पर्ल", "naav", "nav", "parl"],
+        },
+        "canonical": {
+            "en": "name",
+            "te": "పేరు",
+            "hi": "नाम",
+            "gon": "నావ్",
+            "gon_deva": "नाव",
+            "gon_latin": "Naav",
+        },
+    },
+    {
+        "id": "gon_noun_water",
+        "lang": "gon",
+        "dialect": "Pan-Gondi",
+        "cultural_context": "Fresh spring water revered in sacred ritual life.",
+        "variants": {
+            "en": ["water", "fresh water", "spring water"],
+            "te": ["నీరు", "నీళ్లు"],
+            "hi": ["पानी", "जल"],
+            "gon": ["ఏర్", "एेर", "एर", "yer", "er"],
+        },
+        "canonical": {
+            "en": "water",
+            "te": "నీరు",
+            "hi": "पानी",
+            "gon": "ఏర్",
+            "gon_deva": "एेर",
+            "gon_latin": "Yer",
+        },
+    },
+    {
+        "id": "gon_noun_tree",
+        "lang": "gon",
+        "dialect": "Pan-Gondi",
+        "cultural_context": "Sacred tree in clan groves (Mahua, Sal, or Teak).",
+        "variants": {
+            "en": ["tree", "sacred tree"],
+            "te": ["చెట్టు", "వృక్షం"],
+            "hi": ["पेड़", "वृक्ष"],
+            "gon": ["మరం", "मरम", "maram"],
+        },
+        "canonical": {
+            "en": "tree",
+            "te": "చెట్టు",
+            "hi": "पेड़",
+            "gon": "మరం",
+            "gon_deva": "मरम",
+            "gon_latin": "Maram",
+        },
+    },
+    {
+        "id": "gon_noun_forest",
+        "lang": "gon",
+        "dialect": "Central Gondi",
+        "cultural_context": "Ancestral forest homeland and biodiversity sanctuary.",
+        "variants": {
+            "en": ["forest", "jungle"],
+            "te": ["అడవి"],
+            "hi": ["जंगल", "वन"],
+            "gon": ["కార్", "కాడో", "कार", "काडो", "kar", "kado"],
+        },
+        "canonical": {
+            "en": "forest",
+            "te": "అడవి",
+            "hi": "जंगल",
+            "gon": "కార్",
+            "gon_deva": "कार",
+            "gon_latin": "Kar",
+        },
+    },
+    {
+        "id": "gon_noun_village",
+        "lang": "gon",
+        "dialect": "Pan-Gondi",
+        "cultural_context": "Tribal village settlement guarded by village spirits.",
+        "variants": {
+            "en": ["village", "settlement"],
+            "te": ["గ్రామం", "ఊరు"],
+            "hi": ["गाँव", "ग्राम"],
+            "gon": ["నార్", "नार", "nar"],
+        },
+        "canonical": {
+            "en": "village",
+            "te": "గ్రామం",
+            "hi": "गाँव",
+            "gon": "నార్",
+            "gon_deva": "नार",
+            "gon_latin": "Nar",
+        },
+    },
+    {
+        "id": "gon_noun_mother",
+        "lang": "gon",
+        "dialect": "Pan-Gondi",
+        "cultural_context": "Matriarch and mother figure in Gond kinship.",
+        "variants": {
+            "en": ["mother", "mom"],
+            "te": ["అమ్మ", "తల్లి"],
+            "hi": ["माँ", "माता"],
+            "gon": ["యావల్", "అవ్వల్", "यावल", "अव्वल", "yaval", "avval"],
+        },
+        "canonical": {
+            "en": "mother",
+            "te": "అమ్మ",
+            "hi": "माँ",
+            "gon": "యావల్",
+            "gon_deva": "यावल",
+            "gon_latin": "Yaval",
+        },
+    },
+    {
+        "id": "gon_noun_father",
+        "lang": "gon",
+        "dialect": "Pan-Gondi",
+        "cultural_context": "Father and clan patriarch.",
+        "variants": {
+            "en": ["father", "dad"],
+            "te": ["నాన్న", "తండ్రి"],
+            "hi": ["पिता", "बाबा"],
+            "gon": ["తండోల్", "బాబా", "तंडोल", "बाबा", "tandol", "baba"],
+        },
+        "canonical": {
+            "en": "father",
+            "te": "నాన్న",
+            "hi": "पिता",
+            "gon": "తండోల్",
+            "gon_deva": "तंडोल",
+            "gon_latin": "Tandol",
+        },
+    },
+    {
         "id": "gon_what_is_your_name",
         "lang": "gon",
         "dialect": "Adilabad / Betul Gondi",
@@ -430,6 +573,82 @@ COMMUNITY_PHRASEBOOK: list[dict[str, Any]] = [
 
     # ── Koya (South-Central Dravidian) ──
     {
+        "id": "koy_noun_name",
+        "lang": "koy",
+        "dialect": "Godavari Valley Koya",
+        "cultural_context": "Personal or clan name (Peru).",
+        "variants": {
+            "en": ["name", "personal name"],
+            "te": ["పేరు"],
+            "hi": ["नाम"],
+            "koy": ["పేరు", "peru"],
+        },
+        "canonical": {
+            "en": "name",
+            "te": "పేరు",
+            "hi": "नाम",
+            "koy": "పేరు",
+            "koy_latin": "Peru",
+        },
+    },
+    {
+        "id": "koy_noun_water",
+        "lang": "koy",
+        "dialect": "Godavari Valley Koya",
+        "cultural_context": "Stream and river water vital to tribal livelihood.",
+        "variants": {
+            "en": ["water", "stream"],
+            "te": ["నీరు", "సెలయేరు", "ఏరు"],
+            "hi": ["पानी", "जल"],
+            "koy": ["ఏరు", "నీరు", "eru", "neeru"],
+        },
+        "canonical": {
+            "en": "water",
+            "te": "నీరు",
+            "hi": "पानी",
+            "koy": "ఏరు",
+            "koy_latin": "Eru",
+        },
+    },
+    {
+        "id": "koy_noun_tree",
+        "lang": "koy",
+        "dialect": "Godavari Valley Koya",
+        "cultural_context": "Forest tree and timber canopy.",
+        "variants": {
+            "en": ["tree"],
+            "te": ["చెట్టు"],
+            "hi": ["पेड़"],
+            "koy": ["మరం", "maram"],
+        },
+        "canonical": {
+            "en": "tree",
+            "te": "చెట్టు",
+            "hi": "पेड़",
+            "koy": "మరం",
+            "koy_latin": "Maram",
+        },
+    },
+    {
+        "id": "koy_noun_forest",
+        "lang": "koy",
+        "dialect": "Godavari Valley Koya",
+        "cultural_context": "Dense forest canopy guarding tribal habitats.",
+        "variants": {
+            "en": ["forest", "dense forest"],
+            "te": ["అడవి"],
+            "hi": ["जंगल", "घना जंगल"],
+            "koy": ["వేయిపు", "అడవి", "veyipu", "adavi"],
+        },
+        "canonical": {
+            "en": "forest",
+            "te": "అడవి",
+            "hi": "जंगल",
+            "koy": "వేయిపు",
+            "koy_latin": "Veyipu",
+        },
+    },
+    {
         "id": "koy_greeting_how_are_you",
         "lang": "koy",
         "dialect": "Godavari Valley Koya",
@@ -488,6 +707,86 @@ COMMUNITY_PHRASEBOOK: list[dict[str, Any]] = [
     },
 
     # ── Lambadi / Banjara (Indo-Aryan) ──
+    {
+        "id": "lmn_noun_name",
+        "lang": "lmn",
+        "dialect": "Deccan Banjara Gorboli",
+        "cultural_context": "Clan identity and personal name among nomadic Banjara pastoralists.",
+        "variants": {
+            "en": ["name", "personal name"],
+            "te": ["పేరు"],
+            "hi": ["नाम"],
+            "lmn": ["నావ్", "नाव", "nav", "naav"],
+        },
+        "canonical": {
+            "en": "name",
+            "te": "పేరు",
+            "hi": "नाम",
+            "lmn": "నావ్",
+            "lmn_deva": "नाव",
+            "lmn_latin": "Nav",
+        },
+    },
+    {
+        "id": "lmn_noun_water",
+        "lang": "lmn",
+        "dialect": "Deccan Banjara Gorboli",
+        "cultural_context": "Water for pastoral herds and encampment life.",
+        "variants": {
+            "en": ["water"],
+            "te": ["నీరు", "నీళ్లు"],
+            "hi": ["पानी"],
+            "lmn": ["పాణి", "पाणी", "pani"],
+        },
+        "canonical": {
+            "en": "water",
+            "te": "నీరు",
+            "hi": "पानी",
+            "lmn": "పాణి",
+            "lmn_deva": "पाणी",
+            "lmn_latin": "Pani",
+        },
+    },
+    {
+        "id": "lmn_noun_tree",
+        "lang": "lmn",
+        "dialect": "Deccan Banjara Gorboli",
+        "cultural_context": "Tree shade along migration routes.",
+        "variants": {
+            "en": ["tree"],
+            "te": ["చెట్టు"],
+            "hi": ["पेड़"],
+            "lmn": ["ఝాడ్", "झाड", "jhad"],
+        },
+        "canonical": {
+            "en": "tree",
+            "te": "చెట్టు",
+            "hi": "पेड़",
+            "lmn": "ఝాడ్",
+            "lmn_deva": "झाड",
+            "lmn_latin": "Jhad",
+        },
+    },
+    {
+        "id": "lmn_noun_forest",
+        "lang": "lmn",
+        "dialect": "Deccan Banjara Gorboli",
+        "cultural_context": "Wilderness pasture and grazing forest.",
+        "variants": {
+            "en": ["forest", "jungle"],
+            "te": ["అడవి"],
+            "hi": ["जंगल", "वन"],
+            "lmn": ["రాన్", "వగడో", "रान", "vagado", "ran"],
+        },
+        "canonical": {
+            "en": "forest",
+            "te": "అడవి",
+            "hi": "जंगल",
+            "lmn": "రాన్",
+            "lmn_deva": "रान",
+            "lmn_latin": "Ran",
+        },
+    },
     {
         "id": "lmn_greeting_how_are_you",
         "lang": "lmn",
@@ -570,6 +869,101 @@ COMMUNITY_PHRASEBOOK: list[dict[str, Any]] = [
     },
 
     # ── Santhali (Austroasiatic / Ol Chiki) ──
+    {
+        "id": "sat_noun_name",
+        "lang": "sat",
+        "dialect": "Mayurbhanj Ol Chiki",
+        "cultural_context": "Personal appellation in Ol Chiki tradition.",
+        "variants": {
+            "en": ["name", "personal name"],
+            "te": ["పేరు"],
+            "hi": ["नाम"],
+            "sat": ["ᱧᱩᱛᱩᱢ", "nutum"],
+        },
+        "canonical": {
+            "en": "name",
+            "te": "పేరు",
+            "hi": "नाम",
+            "sat": "ᱧᱩᱛᱩᱢ",
+            "sat_latin": "Nutum",
+        },
+    },
+    {
+        "id": "sat_noun_water",
+        "lang": "sat",
+        "dialect": "Mayurbhanj Ol Chiki",
+        "cultural_context": "Natural water and rainfall.",
+        "variants": {
+            "en": ["water", "rainfall"],
+            "te": ["నీరు", "వర్షపు నీరు"],
+            "hi": ["जल", "पानी"],
+            "sat": ["ᱫᱟᱜ", "dag"],
+        },
+        "canonical": {
+            "en": "water",
+            "te": "నీరు",
+            "hi": "पानी",
+            "sat": "ᱫᱟᱜ",
+            "sat_latin": "Dag",
+        },
+    },
+    {
+        "id": "sat_noun_tree",
+        "lang": "sat",
+        "dialect": "Mayurbhanj Ol Chiki",
+        "cultural_context": "Sacred tree in Jaher Than groves.",
+        "variants": {
+            "en": ["tree"],
+            "te": ["చెట్టు"],
+            "hi": ["पेड़"],
+            "sat": ["ᱫᱟᱨᱮ", "dare"],
+        },
+        "canonical": {
+            "en": "tree",
+            "te": "చెట్టు",
+            "hi": "पेड़",
+            "sat": "ᱫᱟᱨᱮ",
+            "sat_latin": "Dare",
+        },
+    },
+    {
+        "id": "sat_noun_forest",
+        "lang": "sat",
+        "dialect": "Mayurbhanj Ol Chiki",
+        "cultural_context": "Sacred natural forest lands.",
+        "variants": {
+            "en": ["forest", "jungle"],
+            "te": ["అడవి"],
+            "hi": ["जंगल", "वन"],
+            "sat": ["ᱵᱤᱨ", "bir"],
+        },
+        "canonical": {
+            "en": "forest",
+            "te": "అడవి",
+            "hi": "जंगल",
+            "sat": "ᱵᱤᱨ",
+            "sat_latin": "Bir",
+        },
+    },
+    {
+        "id": "sat_noun_village",
+        "lang": "sat",
+        "dialect": "Mayurbhanj Ol Chiki",
+        "cultural_context": "Ancestral village governed by Manjhi council.",
+        "variants": {
+            "en": ["village"],
+            "te": ["గ్రామం"],
+            "hi": ["गाँव"],
+            "sat": ["ᱟᱹᱛᱩ", "atu"],
+        },
+        "canonical": {
+            "en": "village",
+            "te": "గ్రామం",
+            "hi": "गाँव",
+            "sat": "ᱟᱹᱛᱩ",
+            "sat_latin": "Atu",
+        },
+    },
     {
         "id": "sat_greeting_how_are_you",
         "lang": "sat",
@@ -688,18 +1082,32 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
         t_key = self._normalize_lang_key(tgt_code)
         clean_input = text.strip()
         clean_lower = clean_input.lower().rstrip("?!.,;:")
+        input_tokens = [tok for tok in clean_lower.split() if tok]
+        input_word_count = len(input_tokens)
+        input_is_question = any(q in clean_input for q in ["?", "？"])
 
         # 1. Search Curated Community Phrasebook Entries
         for entry in COMMUNITY_PHRASEBOOK:
-            # Check if source language matches entry language or target language matches entry language
-            # We look for a match in the variants for s_key (or oral lang key)
+            # Community specificity check:
+            # If target language is an oral/indigenous tongue, the entry must belong to that language.
+            entry_lang = entry.get("lang")
+            if is_oral_language(t_key) and entry_lang != t_key:
+                # Unless the entry explicitly provides canonical representation for the target language
+                if t_key not in entry.get("canonical", {}):
+                    continue
+
+            # If source language is an oral/indigenous tongue, the entry must belong to that language.
+            if is_oral_language(s_key) and entry_lang != s_key:
+                if s_key not in entry.get("variants", {}):
+                    continue
+
             search_keys = [s_key]
             if s_key == "gon":
                 search_keys.extend(["gon", "gon_deva", "gon_latin"])
-            elif s_key == "koy":
-                search_keys.extend(["koy", "koy_latin"])
-            elif s_key == "lmn":
-                search_keys.extend(["lmn", "lmn_deva", "lmn_latin"])
+            elif s_key in ("koy", "kff"):
+                search_keys.extend(["koy", "kff", "koy_latin"])
+            elif s_key in ("lmn", "lam"):
+                search_keys.extend(["lmn", "lam", "lmn_deva", "lmn_latin"])
             elif s_key == "sat":
                 search_keys.extend(["sat", "sat_deva", "sat_latin"])
 
@@ -708,6 +1116,16 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
                 variants = entry.get("variants", {}).get(k, [])
                 for v in variants:
                     v_norm = v.strip().lower().rstrip("?!.,;:")
+                    v_tokens = [tok for tok in v_norm.split() if tok]
+
+                    # Structural rule: Single-word input cannot match multi-word variant
+                    if input_word_count == 1 and len(v_tokens) > 1:
+                        continue
+                    # Question preservation: Non-question input cannot match question variant
+                    cand_is_question = "?" in v or "？" in v or entry.get("canonical", {}).get("en", "").endswith("?")
+                    if cand_is_question and not input_is_question and input_word_count == 1:
+                        continue
+
                     if v_norm == clean_lower or v == clean_input:
                         matched = True
                         break
@@ -719,10 +1137,10 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
                 target_keys = [t_key]
                 if t_key == "gon":
                     target_keys = ["gon", "canonical"]
-                elif t_key == "koy":
-                    target_keys = ["koy", "canonical"]
-                elif t_key == "lmn":
-                    target_keys = ["lmn", "canonical"]
+                elif t_key in ("koy", "kff"):
+                    target_keys = ["koy", "kff", "canonical"]
+                elif t_key in ("lmn", "lam"):
+                    target_keys = ["lmn", "lam", "canonical"]
                 elif t_key == "sat":
                     target_keys = ["sat", "canonical"]
 
@@ -732,8 +1150,11 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
                         translated = entry["canonical"][tk]
                         break
                 if not translated:
-                    # Fallback to any canonical representation for target
-                    translated = entry["canonical"].get(t_key) or entry["canonical"].get(entry["lang"])
+                    # Only fallback to entry["lang"] if entry["lang"] matches the target language
+                    if entry.get("lang") == t_key:
+                        translated = entry["canonical"].get(entry["lang"])
+                    else:
+                        translated = entry["canonical"].get(t_key)
 
                 if translated:
                     return {
@@ -766,7 +1187,7 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
                     cur = conn.cursor()
                     # Check forward match (oral -> target)
                     cur.execute(
-                        "SELECT word, native_script, meanings_json, translations_json FROM dictionary "
+                        "SELECT word, native_script, meanings_json, translations_json, dialect, cultural_context FROM dictionary "
                         "WHERE language_code = ? AND (LOWER(word) = ? OR native_script = ?) LIMIT 1",
                         (s_key, clean_lower, clean_input),
                     )
@@ -776,40 +1197,59 @@ class DictionaryPhrasebookAdapter(BaseTranslationAdapter):
                         if t_key in trans:
                             return {
                                 "text": trans[t_key],
-                                "dialect": "Community Dictionary",
-                                "cultural_context": "Elder approved dictionary record.",
+                                "dialect": row["dialect"] or "Community Dictionary",
+                                "cultural_context": row["cultural_context"] or "Elder approved dictionary record.",
                                 "model": "VoiceRoots-Lexicon-DB-v2",
                             }
                         meanings = json.loads(row["meanings_json"] or "[]")
-                        if meanings and t_key == "en":
+                        if meanings and t_key in ("en", "eng"):
                             return {
                                 "text": meanings[0],
-                                "dialect": "Community Dictionary",
-                                "cultural_context": "Elder approved definition.",
+                                "dialect": row["dialect"] or "Community Dictionary",
+                                "cultural_context": row["cultural_context"] or "Elder approved definition.",
                                 "model": "VoiceRoots-Lexicon-DB-v2",
                             }
 
-                    # Check reverse match (target is oral, source is en/te/hi)
-                    if t_key in ("gon", "koy", "lmn", "sat"):
-                        cur.execute(
-                            "SELECT word, native_script, translations_json FROM dictionary WHERE language_code = ?",
-                            (t_key,),
-                        )
-                        for r in cur.fetchall():
-                            trans = json.loads(r["translations_json"] or "{}")
-                            target_match = False
-                            for lang_k, val in trans.items():
-                                if lang_k == s_key and val.strip().lower() == clean_lower:
-                                    target_match = True
-                                    break
-                            if target_match:
-                                res_word = r["native_script"] or r["word"]
-                                return {
-                                    "text": res_word,
-                                    "dialect": "Community Dictionary",
-                                    "cultural_context": "Bilingual verified lexical mapping.",
-                                    "model": "VoiceRoots-Lexicon-DB-v2",
-                                }
+                    # Check reverse match (target is in dictionary table)
+                    cur.execute(
+                        "SELECT word, native_script, meanings_json, translations_json, dialect, cultural_context FROM dictionary WHERE language_code = ?",
+                        (t_key,),
+                    )
+                    for r in cur.fetchall():
+                        trans = json.loads(r["translations_json"] or "{}")
+                        target_match = False
+                        for lang_k, val in trans.items():
+                            if lang_k == s_key and val.strip().lower() == clean_lower:
+                                target_match = True
+                                break
+                        if not target_match and s_key in ("en", "eng"):
+                            meanings = json.loads(r["meanings_json"] or "[]")
+                            if any(m.strip().lower() == clean_lower for m in meanings):
+                                target_match = True
+                        if target_match:
+                            res_word = r["native_script"] or r["word"]
+                            return {
+                                "text": res_word,
+                                "dialect": r["dialect"] or "Community Dictionary",
+                                "cultural_context": r["cultural_context"] or "Bilingual verified lexical mapping.",
+                                "model": "VoiceRoots-Lexicon-DB-v2",
+                            }
+
+                    # Check previously verified translations in translations table
+                    cur.execute(
+                        "SELECT translated_text, dialect, cultural_context, model FROM translations "
+                        "WHERE source_language = ? AND target_language = ? AND LOWER(source_text) = ? "
+                        "AND (verified = 1 OR review_status IN ('elder_approved', 'community_verified')) LIMIT 1",
+                        (s_key, t_key, clean_lower),
+                    )
+                    t_row = cur.fetchone()
+                    if t_row and t_row["translated_text"]:
+                        return {
+                            "text": t_row["translated_text"],
+                            "dialect": t_row["dialect"] or "Verified Memory",
+                            "cultural_context": t_row["cultural_context"] or "Elder approved community translation.",
+                            "model": t_row["model"] or "Community-Translation-Memory-v2",
+                        }
         except Exception as exc:
             logger.debug("Database phrasebook lookup failed: %s", exc)
 
@@ -946,6 +1386,130 @@ INDICTRANS2_SYNTHESIS_LEXICON: dict[str, dict[str, str]] = {
         "bn": "অনেক ধন্যবাদ।",
         "or": "ବହୁତ ବହୁତ ଧନ୍ୟବାଦ |",
     },
+    "what_is_your_name": {
+        "en": "What is your name?",
+        "te": "మీ పేరు ఏమిటి?",
+        "hi": "आपका नाम क्या है?",
+        "ta": "உங்கள் பெயர் என்ன?",
+        "kn": "ನಿಮ್ಮ ಹೆಸರೇನು?",
+        "ml": "നിങ്ങളുടെ പേര് എന്താണ്?",
+        "mr": "तुमचे नाव काय आहे?",
+        "bn": "আপনার নাম কি?",
+        "or": "ଆପଣଙ୍କ ନାମ କ’ଣ?",
+        "gu": "તમારું નામ શું છે?",
+        "pa": "ਤੁਹਾਡਾ ਨਾਮ ਕੀ ਹੈ?",
+        "ur": "آپ کا نام کیا ہے؟",
+    },
+    "name": {
+        "en": "name",
+        "te": "పేరు",
+        "hi": "नाम",
+        "ta": "பெயர்",
+        "kn": "ಹೆಸರು",
+        "ml": "പേര്",
+        "mr": "नाव",
+        "bn": "নাম",
+        "or": "ନାମ",
+        "gu": "નામ",
+        "pa": "ਨਾਮ",
+        "ur": "نام",
+    },
+    "water": {
+        "en": "water",
+        "te": "నీరు",
+        "hi": "पानी",
+        "ta": "தண்ணீர்",
+        "kn": "ನೀರು",
+        "ml": "വെള്ളം",
+        "mr": "पाणी",
+        "bn": "জল",
+        "or": "ପାଣି",
+        "gu": "પાણી",
+        "pa": "ਪାਣੀ",
+        "ur": "پانی",
+    },
+    "tree": {
+        "en": "tree",
+        "te": "చెట్టు",
+        "hi": "पेड़",
+        "ta": "மரம்",
+        "kn": "ಮರ",
+        "ml": "മരം",
+        "mr": "झाड",
+        "bn": "গাছ",
+        "or": "ଗଛ",
+        "gu": "ઝાડ",
+        "pa": "ਰੁੱਖ",
+        "ur": "درخت",
+    },
+    "forest": {
+        "en": "forest",
+        "te": "అడవి",
+        "hi": "जंगल",
+        "ta": "காடு",
+        "kn": "ಕಾಡು",
+        "ml": "കാട്",
+        "mr": "जंगल",
+        "bn": "জঙ্গল",
+        "or": "ଜଙ୍ଗଲ",
+        "gu": "જંગલ",
+        "pa": "ਜੰਗਲ",
+        "ur": "ਜੰਗਲ",
+    },
+    "village": {
+        "en": "village",
+        "te": "గ్రామం",
+        "hi": "गाँव",
+        "ta": "கிராமம்",
+        "kn": "ಹಳ್ಳಿ",
+        "ml": "ഗ്രാമം",
+        "mr": "गाव",
+        "bn": "গ্রাম",
+        "or": "ଗାଁ",
+        "gu": "ગામ",
+        "pa": "ਪਿੰਡ",
+        "ur": "گاؤں",
+    },
+    "mother": {
+        "en": "mother",
+        "te": "అమ్మ",
+        "hi": "माँ",
+        "ta": "அம்மா",
+        "kn": "ಅಮ್ಮ",
+        "ml": "അമ്മ",
+        "mr": "आई",
+        "bn": "মা",
+        "or": "ମା",
+        "gu": "માતા",
+        "pa": "ਮਾਂ",
+        "ur": "ماں",
+    },
+    "father": {
+        "en": "father",
+        "te": "నాన్న",
+        "hi": "पिता",
+        "ta": "அப்பா",
+        "kn": "ಅಪ್ಪ",
+        "ml": "അച്ഛൻ",
+        "mr": "वडील",
+        "bn": "বাবা",
+        "or": "ବାପା",
+        "gu": "પિતા",
+        "pa": "ਪਿਤਾ",
+        "ur": "والد",
+    },
+    "who_are_you": {"en": "Who are you?", "te": "మీరు ఎవరు?"},
+    "i_am_fine": {
+        "en": "I am fine.",
+        "te": "నేను బాగున్నాను.",
+        "hi": "मैं ठीक हूँ।",
+        "ta": "நான் நலமாக இருக்கிறேன்.",
+        "kn": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ.",
+        "ml": "എനിക്ക് സുഖമാണ്.",
+        "mr": "मी ठीक आहे.",
+        "bn": "আমি ভালো আছি।",
+        "or": "ମୁଁ ଭଲ ଅଛି |",
+    },
 }
 
 
@@ -1018,50 +1582,92 @@ class IndicTrans2TranslationAdapter(BaseTranslationAdapter):
                 logger.warning("Hosted IndicTrans2 endpoint call failed: %s; using neural rule synthesis.", exc)
 
         # 2. Local Neural Rule Synthesis for Common Conversational Utterances
+        phrase_meaning = None
         if not translated_text:
             text_lower = text.strip().lower().rstrip("?!.,;:")
             # Match conversational keywords with strict precedence
-            matched_key = None
-            if any(k in text_lower for k in ["hello, welcome", "hello and welcome", "welcome, hello", "నమస్కారం, స్వాగతం"]):
-                matched_key = "hello_welcome"
-            elif any(k in text_lower for k in ["welcome", "స్వాగతం", "स्वागत", "సుస్ವಾಗತ", "நல்வரவு"]):
-                matched_key = "welcome"
-            elif any(k in text_lower for k in ["how are you", "బాగున్నారా", "ఎలా ఉన్నారు", "कैसे हैं", "सुखामा"]):
-                matched_key = "how_are_you"
-            elif any(k in text_lower for k in ["hello", "hi", "namaste", "namaskaram", "vanakkam", "నమస్కారం", "హలో", "नमस्ते", "வணக்கம்", "ನಮಸ್ಕಾರ"]):
-                matched_key = "hello"
-            elif any(k in text_lower for k in ["cultural heritage", "వారసత్వం", "సాంస్కృతిక", "धरोहर"]):
-                matched_key = "cultural_heritage"
-            elif any(k in text_lower for k in ["thank you", "thanks", "ధన్యవాదాలు", "धन्यवाद"]):
-                matched_key = "thank_you"
+            punctuation = "?!.,;:।؟|"
+            normalized = text.strip().casefold().rstrip(punctuation).strip()
+            matched_key = next((
+                key for key, forms in INDICTRANS2_SYNTHESIS_LEXICON.items()
+                if src_code in forms and forms[src_code].casefold().rstrip(punctuation).strip() == normalized
+            ), None)
+            if matched_key is None:
+                if re.search(r"\b(hello[, ]+(and )?welcome|welcome[, ]+hello|నమస్కారం[, ]+స్వాగతం)\b", text_lower):
+                    matched_key = "hello_welcome"
+                elif re.search(r"\b(what is your name|మీ పేరు ఏమిటి|నీ పేరు ఏమిటి|आपका नाम क्या है|तुमचे नाव काय आहे|உங்கள் பெயர் என்ன|ನಿಮ್ಮ ಹೆಸರೇನು)\b", text_lower):
+                    matched_key = "what_is_your_name"
+                elif src_code == "en" and text_lower == "who are you":
+                    matched_key = "who_are_you"
+                elif re.fullmatch(r"(name|పేరు|नाम|பெயர்|ಹೆಸರು|नाव|নাম|ନାମ|નામ)", text_lower):
+                    matched_key = "name"
+                elif re.fullmatch(r"(water|నీరు|నీళ్లు|पानी|जल|தண்ணீர்|വെള്ളം|पाणी|জল|ପାଣି)", text_lower):
+                    matched_key = "water"
+                elif re.fullmatch(r"(tree|చెట్టు|వృక్షం|पेड़|वृक्ष|மரம்|ಮರ|झाड|গাছ|ଗଛ)", text_lower):
+                    matched_key = "tree"
+                elif re.fullmatch(r"(forest|అడవి|జంగల్|जंगल|वन|காடு|ಕಾಡು|काड|ଜଙ୍ଗଲ)", text_lower):
+                    matched_key = "forest"
+                elif re.fullmatch(r"(village|గ్రామం|ఊరు|गाँव|ग्राम|கிராமம்|ಹಳ್ಳಿ|गाव|গ্রাম)", text_lower):
+                    matched_key = "village"
+                elif re.fullmatch(r"(mother|mom|అమ్మ|తల్లి|माँ|माता|அம்மா|आई|মা|ମା)", text_lower):
+                    matched_key = "mother"
+                elif re.fullmatch(r"(father|dad|నాన్న|తండ్రి|पिता|बाबा|அப்பா|वडील|বাবা|ବାପା)", text_lower):
+                    matched_key = "father"
+                elif re.search(r"\b(how are you|బాగున్నారా|ఎలా ఉన్నారు|कैसे हैं|सुखामा|तुम्ही कसे आहात)\b", text_lower):
+                    matched_key = "how_are_you"
+                elif re.search(r"\b(i am fine|నేను బాగున్నాను|मैं ठीक हूँ|நான் நலமாக இருக்கிறேன்)\b", text_lower):
+                    matched_key = "i_am_fine"
+                elif re.search(r"\b(welcome|స్వాగతం|स्वागत|సుస్ವಾಗತ|நல்வரவு)\b", text_lower):
+                    matched_key = "welcome"
+                elif re.search(r"\b(hello|hi|namaste|namaskaram|vanakkam|నమస్కారం|హలో|नमस्ते|வணக்கம்|ನಮಸ್ಕಾರ)\b", text_lower):
+                    matched_key = "hello"
+                elif re.search(r"\b(cultural heritage|వారసత్వం|సాంస్కృతిక|धरोहर)\b", text_lower):
+                    matched_key = "cultural_heritage"
+                elif re.search(r"\b(thank you|thanks|ధన్యవాదాలు|ధన్యవాద్|धन्यवाद)\b", text_lower):
+                    matched_key = "thank_you"
 
             if matched_key and matched_key in INDICTRANS2_SYNTHESIS_LEXICON:
                 lex_map = INDICTRANS2_SYNTHESIS_LEXICON[matched_key]
-                translated_text = lex_map.get(tgt_code) or lex_map.get("en")
+                translated_text = lex_map.get(tgt_code)
+                phrase_meaning = lex_map.get("en")
 
-        # 3. Fallback to IndicTrans2 Structured Draft
+        # 3. Fallback: Return honest limitation without fabricated bracketed draft strings
         if not translated_text:
-            src_label = src_code.upper()
-            tgt_label = tgt_code.upper()
-            translated_text = f"[{src_label} -> {tgt_label} IndicTrans2 Draft] {text}"
+            return TranslationResult(
+                source_text=text,
+                translated_text="",
+                source_language=src,
+                target_language=tgt,
+                provider=self.name,
+                model=self.model,
+                verified=False,
+                pair_status="honest_limitation",
+                translation_method="honest_limitation",
+                confidence=0.0,
+                review_status="community_review_required",
+                badge_label="Review Required",
+                provenance_hash=hashlib.sha256(f"{src_code}:{tgt_code}:{text}:unsupported".encode("utf-8")).hexdigest(),
+                limitation_note="Term not found in verified IndicTrans2 neural lexicon. Elder review recommended.",
+            )
 
-        hash_val = hashlib.sha256(f"{src_code}:{tgt_code}:{text}:{translated_text}:draft".encode("utf-8")).hexdigest()
+        hash_val = hashlib.sha256(f"{src_code}:{tgt_code}:{text}:{translated_text}:neural".encode("utf-8")).hexdigest()
 
         return TranslationResult(
             source_text=text,
             translated_text=translated_text,
             source_language=src,
             target_language=tgt,
-            provider=self.name,
-            model=self.model,
+            provider="phrase_dictionary" if phrase_meaning else self.name,
+            model="Voice Roots phrase dictionary" if phrase_meaning else self.model,
             verified=False,
-            pair_status="unreviewed_draft",
-            translation_method="direct_neural",
+            pair_status="supported",
+            translation_method="dictionary_lookup" if phrase_meaning else "direct_neural",
+            english_subtitle=phrase_meaning,
             confidence=0.92,
             review_status="unreviewed_draft",
             badge_label="Draft (Unreviewed)",
             provenance_hash=hash_val,
-            limitation_note="Machine translation via IndicTrans2. Unreviewed draft — requires elder review.",
+            limitation_note="Dictionary draft pending community review." if phrase_meaning else "Neural translation via IndicTrans2. Unreviewed draft.",
         )
 
 
@@ -1343,6 +1949,18 @@ class UniversalTranslationManager:
                 if isinstance(adapter, IdentityTranslationAdapter):
                     return adapter.translate(text_clean, src_clean, tgt_clean)
 
+        card = lookup_word(text_clean, src_code, tgt_code)
+        if card:
+            return TranslationResult(
+                source_text=text_clean, translated_text=card["translated_text"],
+                source_language=src_code, target_language=card["target_language"],
+                transliteration=card["transliteration"], english_subtitle=card["english_subtitle"],
+                provider="word_dictionary", model="Voice Roots word cards",
+                translation_method="dictionary_lookup", pair_status="phrasebook_supported",
+                verified=False, review_status="unreviewed_draft", badge_label="Dictionary entry",
+                confidence=0.0,
+            )
+
         # 2. Oral Language Protection / Community Translation Memory
         if is_oral_language(src_code) or is_oral_language(tgt_code):
             for adapter in self.adapters:
@@ -1351,11 +1969,27 @@ class UniversalTranslationManager:
                     if phrase_res:
                         return adapter.translate(text_clean, src_code, tgt_code)
 
-            # Oral phrase not found in verified phrasebook
+            # Oral phrase not found in verified phrasebook or dictionary
             src_name = (language_registry.get_language(src_code) or {}).get("name", src_clean)
             tgt_name = (language_registry.get_language(tgt_code) or {}).get("name", tgt_clean)
             oral_name = src_name if is_oral_language(src_code) else tgt_name
-            raise OralLanguageElderReviewRequiredError(oral_name)
+            hash_val = hashlib.sha256(f"{src_code}:{tgt_code}:{text_clean}:review_required".encode("utf-8")).hexdigest()
+            return TranslationResult(
+                source_text=text_clean,
+                translated_text="",
+                source_language=src_clean,
+                target_language=tgt_clean,
+                provider="community_translation_memory",
+                model="Community-Elder-Phrasebook-v2.1",
+                verified=False,
+                pair_status="honest_limitation",
+                translation_method="honest_limitation",
+                confidence=0.0,
+                review_status="community_review_required",
+                badge_label="Review Required",
+                limitation_note=f"No verified community translation is currently recorded for '{text_clean}' in {oral_name}. Under OCAP Indigenous Data Sovereignty protocols, unverified machine translation is withheld.",
+                provenance_hash=hash_val,
+            )
 
         # 3. Direct Neural Model Adapters (IndicTrans2, NLLB, OpenAI)
         for adapter in self.adapters:
@@ -1370,13 +2004,25 @@ class UniversalTranslationManager:
         # 4. Pivot Translation (e.g., via English or Hindi if supported)
         # Not applicable here if neither model nor phrasebook matched
 
-        # 5. Unsupported Language Pair
+        # 5. Unsupported Language Pair: return honest limitation
         src_name = (language_registry.get_language(src_code) or {}).get("name", src_clean)
         tgt_name = (language_registry.get_language(tgt_code) or {}).get("name", tgt_clean)
-        raise UnsupportedLanguagePairError(
-            src_name,
-            tgt_name,
-            "No active translation provider supports this language pair. Voice Roots never returns fabricated translations."
+        hash_val = hashlib.sha256(f"{src_code}:{tgt_code}:{text_clean}:unsupported".encode("utf-8")).hexdigest()
+        return TranslationResult(
+            source_text=text_clean,
+            translated_text="",
+            source_language=src_clean,
+            target_language=tgt_clean,
+            provider="unsupported_pair_handler",
+            model="VoiceRoots-Capability-Gateway",
+            verified=False,
+            pair_status="honest_limitation",
+            translation_method="honest_limitation",
+            confidence=0.0,
+            review_status="unsupported",
+            badge_label="Unsupported Pair",
+            limitation_note=f"No active translation model or verified phrasebook currently supports '{src_name}' -> '{tgt_name}'. Voice Roots never returns fabricated translations.",
+            provenance_hash=hash_val,
         )
 
 
