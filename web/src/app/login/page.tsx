@@ -2,53 +2,74 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User, Mail, Lock, Sparkles, ShieldCheck, ChevronRight, TreePine } from "lucide-react";
-import { Navbar } from "@/components/ui/Navbar";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  ArrowRight,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  TreePine,
+  Sparkles,
+} from "lucide-react";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import {
   getCurrentUser,
-  loginUser,
-  loginWithGoogle,
-  loginAsGuest,
+  loginUserAsync,
+  getGoogleAuthUrl,
   logoutUser,
-  registerUser,
   type UserProfile,
+  type UserRole,
+  DEMO_USERS,
 } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [googleSetupModal, setGoogleSetupModal] = useState<any | null>(null);
 
   useEffect(() => {
     const user = getCurrentUser();
     if (user) {
       setCurrentUser(user);
     }
+
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const urlError = params.get("error");
+      const urlMsg = params.get("message");
+      if (urlError || urlMsg) {
+        setError(urlMsg || urlError || "Authentication error occurred.");
+      }
+    }
   }, []);
 
-  const handleGoogleSignIn = () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const user = loginWithGoogle();
-      setCurrentUser(user);
-      setMessage("Signed in with Google.");
-      setTimeout(() => router.push("/dashboard"), 800);
-    } catch {
-      setError("Unable to sign in with Google. Please try again.");
-    } finally {
-      setIsLoading(false);
+  const getRedirectPathForRole = (role: UserRole) => {
+    switch (role) {
+      case "admin":
+        return "/admin";
+      case "reviewer":
+        return "/reviewer";
+      case "researcher":
+        return "/explore";
+      default:
+        return "/dashboard";
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) {
       setError("Please enter your email address.");
@@ -58,47 +79,66 @@ export default function LoginPage() {
       setError("Please enter your password.");
       return;
     }
-    if (mode === "signup" && !consent) {
-      setError("Please agree to the customary data stewardship principles.");
-      return;
-    }
 
     setIsLoading(true);
     setError(null);
+    setMessage(null);
+
     try {
-      if (mode === "signup") {
-        const user = registerUser({
-          name: name.trim() || "Community Member",
-          email: email.trim(),
-          password,
-          role: "contributor",
-        });
-        setCurrentUser(user);
-        setMessage(`Account created! Welcome, ${user.name}.`);
-        setTimeout(() => router.push("/dashboard"), 800);
-      } else {
-        const user = loginUser(email.trim(), password);
-        setCurrentUser(user);
-        setMessage(`Welcome back, ${user.name}!`);
-        setTimeout(() => router.push("/dashboard"), 800);
-      }
-    } catch {
-      setError(mode === "signup" ? "Unable to register. Please try again." : "Unable to sign in. Please check your details.");
+      const user = await loginUserAsync(email.trim(), password, rememberMe);
+      setCurrentUser(user);
+      setMessage(`Welcome back, ${user.name}!`);
+      const target = getRedirectPathForRole(user.role);
+      setTimeout(() => router.push(target), 600);
+    } catch (err: any) {
+      setError(err?.message || "Invalid credentials. Please verify your email and password.");
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleGuestSignIn = () => {
+  const handleGoogleSignIn = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const guest = loginAsGuest();
-      setCurrentUser(guest);
-      setMessage("Browsing as guest.");
-      setTimeout(() => router.push("/"), 800);
-    } catch {
-      setError("Unable to start guest session.");
+      const res = await getGoogleAuthUrl();
+      if (res.configured && res.url) {
+        window.location.href = res.url;
+      } else {
+        setGoogleSetupModal(
+          res.setupInstructions || {
+            documentation: "/docs/GOOGLE_AUTH_SETUP.md",
+            requiredVariables: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
+          }
+        );
+      }
+    } catch (err: any) {
+      setError(err?.message || "Failed to initiate Google authentication.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleQuickDemoSelect = async (demoEmail: string, demoRole: UserRole) => {
+    setEmail(demoEmail);
+    const passwords: Record<string, string> = {
+      "admin@voiceroots.org": "Admin@123",
+      "soyam.laxman@voiceroots.org": "Elder@123",
+      "ananya.sen@indiclinguistics.edu": "Linguist@123",
+      "priya.sharma@gmail.com": "Priya@123",
+    };
+    const pwd = passwords[demoEmail] || "VoiceRoots@2026";
+    setPassword(pwd);
+    setIsLoading(true);
+    setError(null);
+    try {
+      const user = await loginUserAsync(demoEmail, pwd, true);
+      setCurrentUser(user);
+      setMessage(`Signed in as ${user.name} (${user.roleTitle}).`);
+      const target = getRedirectPathForRole(user.role);
+      setTimeout(() => router.push(target), 600);
+    } catch (err: any) {
+      setError(err?.message || "Quick sign-in failed.");
     } finally {
       setIsLoading(false);
     }
@@ -107,277 +147,304 @@ export default function LoginPage() {
   const handleSignOut = () => {
     logoutUser();
     setCurrentUser(null);
-    setName("");
     setEmail("");
     setPassword("");
     setMessage("Signed out successfully.");
   };
 
   return (
-    <div className="min-h-screen pb-20 pt-20">
-      <Navbar />
+    <AuthLayout>
+      {/* Feedback Messages */}
+      <AnimatePresence>
+        {error && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mb-4 rounded-2xl border border-rose-500/40 bg-rose-950/80 p-3.5 text-xs sm:text-sm text-rose-200 flex items-start gap-2.5 shadow-lg backdrop-blur-md"
+          >
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-400 mt-0.5" />
+            <div className="leading-relaxed">{error}</div>
+          </motion.div>
+        )}
+        {message && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mb-4 rounded-2xl border border-[#A6C48A]/40 bg-[#1F5138]/80 p-3.5 text-xs sm:text-sm text-[#DCE9D7] flex items-center gap-2.5 shadow-lg backdrop-blur-md"
+          >
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#A6C48A]" />
+            <div className="leading-relaxed">{message}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-12">
-        {/* Split Screen Master Layout (Reference: Image 2) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          
-          {/* Left Column: Frosted Glass Sign In / Sign Up Panel */}
-          <div className="lg:col-span-6 w-full">
-            <div className="forest-glass-panel p-6 sm:p-10 relative overflow-hidden">
-              {/* Soft ambient inner glow */}
-              <div className="absolute top-0 right-0 w-48 h-48 bg-[#A6C48A]/10 rounded-full blur-[80px] pointer-events-none" />
-
-              {/* Logo / Header Branding */}
-              <div className="flex items-center gap-2 mb-4">
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#1F5138]/60 border border-[#A6C48A]/30 text-sm shadow-sm">
-                  🌲
-                </span>
-                <span className="font-extrabold text-sm tracking-tight text-[#F5F3E9] uppercase">
-                  Voice Roots
-                </span>
-              </div>
-
-              {/* Serif Tracked Heading (Reference: Image 2) */}
-              <h1 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-wider text-[#F5F3E9] uppercase leading-tight mb-3">
-                Be a part of collective action.
-              </h1>
-
-              {/* Descriptive narrative body */}
-              <p className="text-xs sm:text-sm text-[#A6C48A]/90 leading-relaxed mb-6 font-light">
-                With every recording and elder verification, we preserve endangered dialects, honor indigenous elders, and root oral knowledge in community-owned archives.
-              </p>
-
-              {/* Feedback Notifications */}
-              {message && (
-                <div className="mb-5 rounded-2xl border border-[#A6C48A]/40 bg-[#1F5138]/50 p-3.5 text-sm text-[#F5F3E9] text-center backdrop-blur-md">
-                  {message}
-                </div>
-              )}
-              {error && (
-                <div className="mb-5 rounded-2xl border border-rose-500/40 bg-rose-900/30 p-3.5 text-sm text-rose-200 text-center backdrop-blur-md">
-                  {error}
-                </div>
-              )}
-
-              {currentUser ? (
-                /* Logged In View */
-                <div className="space-y-5 text-center py-4">
-                  <div>
-                    <p className="text-xs uppercase tracking-wider text-[#A6C48A]">Signed in as</p>
-                    <h2 className="text-xl font-bold text-[#F5F3E9] mt-1">{currentUser.name}</h2>
-                    <p className="text-sm text-[#A6C48A]/80">{currentUser.email}</p>
-                  </div>
-
-                  <div className="pt-2 space-y-3">
-                    <button
-                      type="button"
-                      onClick={() => router.push("/dashboard")}
-                      className="pill-btn-solid w-full"
-                    >
-                      Go to My recordings
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="btn-glass w-full rounded-full"
-                    >
-                      Log out
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                /* Auth Form View */
-                <div className="space-y-6">
-                  {/* Mode Tabs: SIGN IN vs SIGN UP */}
-                  <div className="flex items-center gap-3 border-b border-[#A6C48A]/20 pb-3">
-                    <button
-                      type="button"
-                      onClick={() => setMode("signin")}
-                      className={`text-sm font-bold tracking-widest uppercase pb-1 transition-all ${
-                        mode === "signin"
-                          ? "text-[#F5F3E9] border-b-2 border-[#A6C48A]"
-                          : "text-[#A6C48A]/60 hover:text-[#F5F3E9]"
-                      }`}
-                    >
-                      Sign In
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMode("signup")}
-                      className={`text-sm font-bold tracking-widest uppercase pb-1 transition-all ${
-                        mode === "signup"
-                          ? "text-[#F5F3E9] border-b-2 border-[#A6C48A]"
-                          : "text-[#A6C48A]/60 hover:text-[#F5F3E9]"
-                      }`}
-                    >
-                      Sign Up
-                    </button>
-                  </div>
-
-                  {/* Form */}
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    {mode === "signup" && (
-                      <div className="relative">
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A6C48A]" />
-                        <input
-                          id="signup-name"
-                          type="text"
-                          required
-                          value={name}
-                          onChange={(e) => setName(e.target.value)}
-                          placeholder="Full Name"
-                          className="pill-input"
-                        />
-                      </div>
-                    )}
-
-                    <div className="relative">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A6C48A]" />
-                      <input
-                        id="login-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="Email address"
-                        className="pill-input"
-                      />
-                    </div>
-
-                    <div className="relative">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A6C48A]" />
-                      <input
-                        id="login-password"
-                        type="password"
-                        required
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
-                        className="pill-input"
-                      />
-                    </div>
-
-                    {mode === "signup" && (
-                      <div className="flex items-start gap-3 pt-1">
-                        <input
-                          id="consent-checkbox"
-                          type="checkbox"
-                          checked={consent}
-                          onChange={(e) => setConsent(e.target.checked)}
-                          className="mt-1 h-4 w-4 rounded border-[#A6C48A]/40 bg-[#1F5138]/50 text-[#1F5138] focus:ring-[#A6C48A]"
-                        />
-                        <label htmlFor="consent-checkbox" className="text-xs text-[#A6C48A]/90 leading-tight">
-                          I agree to customary community data sovereignty and ethical archiving terms under OCAP®.
-                        </label>
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      disabled={isLoading}
-                      className="pill-btn-solid w-full mt-2"
-                    >
-                      {isLoading ? "Processing..." : mode === "signup" ? "Sign Up" : "Sign In"}
-                    </button>
-                  </form>
-
-                  {/* Social Login Divider (Reference: Image 2) */}
-                  <div className="relative flex items-center justify-center pt-2">
-                    <div className="w-full border-t border-[#A6C48A]/20" />
-                    <span className="absolute bg-[#102B20] px-3 text-[11px] uppercase tracking-wider text-[#A6C48A]/75">
-                      Or sign up with
-                    </span>
-                  </div>
-
-                  {/* Social Buttons */}
-                  <div className="grid grid-cols-2 gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleGoogleSignIn}
-                      disabled={isLoading}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full border border-[#A6C48A]/30 bg-[#163B2C]/40 text-xs font-semibold text-[#F5F3E9] hover:bg-[#1F5138]/60 transition"
-                    >
-                      <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                        <path
-                          fill="#4285F4"
-                          d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.9c2.28-2.1 3.6-5.2 3.6-9.14z"
-                        />
-                        <path
-                          fill="#34A853"
-                          d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.9-3.05c-1.08.72-2.45 1.16-4.03 1.16-3.1 0-5.74-2.1-6.68-4.93H1.26v3.13C3.26 21.36 7.33 24 12 24z"
-                        />
-                        <path
-                          fill="#FBBC05"
-                          d="M5.32 14.27c-.24-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.6H1.26C.46 8.2.01 10.04.01 12s.45 3.8 1.25 5.4l4.06-3.13z"
-                        />
-                        <path
-                          fill="#EA4335"
-                          d="M12 4.77c1.77 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.2 15.24 0 12 0 7.33 0 3.26 2.64 1.26 6.6l4.06 3.13c.94-2.83 3.58-4.96 6.68-4.96z"
-                        />
-                      </svg>
-                      <span>Google</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleGuestSignIn}
-                      disabled={isLoading}
-                      className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-full border border-[#A6C48A]/30 bg-[#163B2C]/40 text-xs font-semibold text-[#F5F3E9] hover:bg-[#1F5138]/60 transition"
-                    >
-                      <Sparkles className="h-3.5 w-3.5 text-[#A6C48A]" />
-                      <span>Guest Session</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+      {currentUser ? (
+        /* =========================================================================
+           ACTIVE VERIFIED SESSION VIEW
+           ========================================================================= */
+        <div className="w-full bg-[#FBF9F1] text-[#102B20] rounded-3xl p-6 sm:p-9 shadow-[0_25px_65px_-12px_rgba(0,0,0,0.85)] border border-[#A6C48A]/45 text-center space-y-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1F5138]/10 text-[#1F5138] text-[11px] font-bold uppercase tracking-wider">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1F5138]" />
+            Active Sovereign Session
+          </div>
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#102B20] tracking-tight">{currentUser.name}</h2>
+            <p className="text-xs sm:text-sm text-[#477A50] mt-1">{currentUser.email}</p>
+          </div>
+          <div className="inline-block bg-[#1F5138] text-[#F5F3E9] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm">
+            {currentUser.roleTitle}
           </div>
 
-          {/* Right Column: Hero Graphic & Serif Typography (Reference: Image 2) */}
-          <div className="lg:col-span-6 space-y-6 text-left px-2 sm:px-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#102B20]/60 border border-[#A6C48A]/30 text-xs font-semibold text-[#A6C48A] backdrop-blur-md">
-              <TreePine className="h-4 w-4" />
-              <span>COMMUNITY ROOTED ARCHIVING</span>
+          <div className="space-y-3 pt-3">
+            <button
+              type="button"
+              onClick={() => router.push(getRedirectPathForRole(currentUser.role))}
+              className="w-full h-12 bg-[#102B20] hover:bg-[#1F5138] text-[#F5F3E9] font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md"
+            >
+              <span>Continue to Dashboard</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="w-full h-11 border border-[#102B20]/25 text-[#102B20] hover:bg-black/5 font-semibold rounded-xl text-xs sm:text-sm transition"
+            >
+              Sign out of this session
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* =========================================================================
+           REDESIGNED SPACIOUS LOGIN CARD (Warm Ivory + Forest Polish)
+           Responsive Card Width: 420–480px on desktop; full width with safe margin on mobile
+           ========================================================================= */
+        <div className="w-full bg-[#FBF9F1] text-[#102B20] rounded-3xl p-6 sm:p-8 md:p-9 shadow-[0_25px_65px_-12px_rgba(0,0,0,0.85)] border border-[#A6C48A]/50">
+          {/* Card Header */}
+          <div className="mb-6 sm:mb-7">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#1F5138]/10 border border-[#1F5138]/15 text-[#1F5138] text-[11px] font-bold uppercase tracking-wider mb-3">
+              <TreePine className="h-3.5 w-3.5 text-[#1F5138]" />
+              <span>Voice Roots Archive</span>
+            </div>
+            <h1 className="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight text-[#102B20] leading-tight">
+              Sign in to your account
+            </h1>
+            <p className="text-xs sm:text-sm text-[#477A50] mt-1.5 leading-relaxed">
+              Continue preserving and studying unwritten oral traditions.
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSignIn} className="space-y-4 sm:space-y-4.5">
+            {/* Email Address */}
+            <div>
+              <label className="block text-xs font-bold text-[#1F5138] uppercase tracking-wider mb-1.5">
+                Email address
+              </label>
+              <div className="relative">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@example.com"
+                  required
+                  className="w-full h-12 sm:h-[50px] rounded-xl bg-white border border-[#A6C48A]/60 px-4 pr-11 text-sm sm:text-base text-[#102B20] placeholder:text-[#102B20]/40 focus:outline-none focus:ring-2 focus:ring-[#1F5138] focus:border-[#1F5138] transition shadow-sm"
+                />
+                <Mail className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#477A50]/60 pointer-events-none" />
+              </div>
             </div>
 
-            <h2 className="font-serif-display text-4xl sm:text-6xl font-extrabold tracking-wider text-[#F5F3E9] uppercase leading-tight">
-              Save the roots,
-              <br />
-              <span className="text-[#A6C48A]">preserve the voices.</span>
-            </h2>
+            {/* Password */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-bold text-[#1F5138] uppercase tracking-wider">
+                  Password
+                </label>
+                <Link
+                  href="/forgot-password"
+                  className="text-xs text-[#1F5138] hover:text-[#102B20] font-semibold underline-offset-2 hover:underline transition"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  required
+                  className="w-full h-12 sm:h-[50px] rounded-xl bg-white border border-[#A6C48A]/60 px-4 pr-12 text-sm sm:text-base text-[#102B20] placeholder:text-[#102B20]/40 focus:outline-none focus:ring-2 focus:ring-[#1F5138] focus:border-[#1F5138] transition shadow-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#477A50]/70 hover:text-[#102B20] transition p-1"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
 
-            <p className="text-base sm:text-lg text-[#F5F3E9]/80 font-light leading-relaxed max-w-lg">
-              Indigenous oral traditions carry centuries of botanical, ecological, and cultural knowledge. Join community elders in archiving spoken languages before they fade.
-            </p>
+            {/* Remember Me Checkbox */}
+            <div className="flex items-center gap-2 pt-0.5">
+              <input
+                id="rememberMe"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="h-4 w-4 rounded border-[#A6C48A] text-[#1F5138] focus:ring-[#1F5138] cursor-pointer"
+              />
+              <label htmlFor="rememberMe" className="text-xs sm:text-sm text-[#102B20]/80 cursor-pointer select-none">
+                Remember me on this device
+              </label>
+            </div>
 
-            {/* Chevron Indicators (Reference: Image 2 `< < < <`) */}
-            <div className="flex items-center gap-3 pt-2 text-[#A6C48A]/70 text-lg font-bold tracking-widest select-none">
-              <span>‹</span>
-              <span>‹</span>
-              <span>‹</span>
-              <span>‹</span>
-              <span className="text-xs uppercase font-sans tracking-widest text-[#A6C48A] ml-2">
-                GONDI · KOYA · SANTHALI · LAMBADI
+            {/* Full-Width Sign In Button */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full h-12 sm:h-[50px] rounded-xl bg-[#102B20] hover:bg-[#1F5138] text-[#F5F3E9] font-bold text-sm tracking-wide shadow-md transition flex items-center justify-center gap-2 mt-2 disabled:opacity-50 select-none cursor-pointer"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin text-[#E2B93B]" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <span>Sign In</span>
+              )}
+            </button>
+
+            {/* Divider */}
+            <div className="relative my-4 sm:my-5 flex items-center justify-center">
+              <div className="w-full border-t border-[#A6C48A]/35" />
+              <span className="absolute bg-[#FBF9F1] px-3 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#1F5138]/70">
+                Or continue with
               </span>
             </div>
 
-            {/* Feature Highlights Grid */}
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div className="forest-glass-panel p-4">
-                <ShieldCheck className="h-5 w-5 text-[#A6C48A] mb-1.5" />
-                <h3 className="font-bold text-sm text-[#F5F3E9]">Elder Governed</h3>
-                <p className="text-xs text-[#A6C48A]/80 mt-0.5">Customary review and consent oversight.</p>
+            {/* Google Authentication Button */}
+            <button
+              type="button"
+              onClick={handleGoogleSignIn}
+              disabled={isLoading}
+              className="w-full h-12 sm:h-[50px] rounded-xl bg-white hover:bg-neutral-50 text-[#102B20] font-semibold text-sm border border-[#A6C48A]/70 shadow-sm flex items-center justify-center gap-3 transition select-none cursor-pointer disabled:opacity-50"
+            >
+              <svg className="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.65v3.05h3.9c2.28-2.1 3.6-5.2 3.6-9.14z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.9-3.05c-1.08.72-2.45 1.16-4.03 1.16-3.1 0-5.74-2.1-6.68-4.93H1.26v3.13C3.26 21.36 7.33 24 12 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.32 14.27c-.24-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.6H1.26C.46 8.2.01 10.04.01 12s.45 3.8 1.25 5.4l4.06-3.13z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.77c1.77 0 3.35.61 4.6 1.8l3.43-3.43C17.95 1.2 15.24 0 12 0 7.33 0 3.26 2.64 1.26 6.6l4.06 3.13c.94-2.83 3.58-4.96 6.68-4.96z"
+                />
+              </svg>
+              <span>Continue with Google</span>
+            </button>
+          </form>
+
+          {/* Footer Navigation */}
+          <div className="mt-6 pt-5 border-t border-[#A6C48A]/35 text-center text-xs sm:text-sm text-[#102B20]/75">
+            <span>New to Voice Roots? </span>
+            <Link
+              href="/signup"
+              className="text-[#1F5138] hover:text-[#102B20] font-bold underline-offset-2 hover:underline transition"
+            >
+              Create an account
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Quick Evaluation & Role Switcher (Non-Intrusive Quick Login for QA) */}
+      <div className="mt-6 p-4 rounded-2xl bg-[#0B2118]/80 border border-[#A6C48A]/25 backdrop-blur-md text-center">
+        <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#A6C48A] mb-2.5">
+          QA & Evaluation Quick Switcher
+        </p>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          {DEMO_USERS.slice(0, 4).map((u) => (
+            <button
+              key={u.id}
+              type="button"
+              onClick={() => handleQuickDemoSelect(u.email, u.role)}
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-left hover:border-[#A6C48A]/50 hover:bg-[#1F5138]/40 transition group"
+            >
+              <p className="font-semibold text-xs text-[#F5F3E9] truncate group-hover:text-white">{u.name}</p>
+              <p className="text-[10px] text-[#A6C48A] uppercase tracking-wider truncate">
+                {u.roleTitle.split(" ")[0]} ({u.role})
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Google OAuth Configuration Modal (Honest UX when credentials are unset) */}
+      {googleSetupModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
+          <div className="w-full max-w-lg p-6 sm:p-7 rounded-3xl bg-[#0B2118] border border-[#A6C48A]/40 text-left shadow-2xl space-y-4 text-[#F5F3E9]">
+            <div className="flex items-center gap-3 border-b border-[#A6C48A]/20 pb-3">
+              <div className="h-10 w-10 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
               </div>
-              <div className="forest-glass-panel p-4">
-                <Sparkles className="h-5 w-5 text-[#A6C48A] mb-1.5" />
-                <h3 className="font-bold text-sm text-[#F5F3E9]">AI Annotation</h3>
-                <p className="text-xs text-[#A6C48A]/80 mt-0.5">IndicTrans2 transparent machine drafts.</p>
+              <div>
+                <h3 className="text-base font-bold text-[#F5F3E9]">Google OAuth 2.0 Setup Required</h3>
+                <p className="text-xs text-[#A6C48A]">Customary Sovereign Identity Verification (OCAP)</p>
               </div>
             </div>
-          </div>
 
+            <p className="text-xs text-[#DCE9D7]/85 leading-relaxed">
+              To ensure data sovereignty and prevent unauthorized access, Voice Roots requires authentic Google OAuth credentials. Simulated or synthetic logins are strictly disabled.
+            </p>
+
+            <div className="p-3.5 rounded-xl bg-[#071A13] border border-[#A6C48A]/25 space-y-2 text-xs">
+              <span className="font-bold text-[#A6C48A] block">Configuration Instructions:</span>
+              <ol className="list-decimal list-inside space-y-1 text-[#DCE9D7]/80 text-[11px]">
+                <li>Create an OAuth Web App in Google Cloud Console.</li>
+                <li>Add your origin to Authorized JavaScript Origins.</li>
+                <li>Set Authorized Redirect URI to:</li>
+              </ol>
+              <div className="p-2 rounded bg-black/60 font-mono text-[10px] text-[#A6C48A] break-all select-all border border-[#A6C48A]/20">
+                {googleSetupModal.configuredRedirectUri ||
+                  `${typeof window !== "undefined" ? window.location.origin : ""}/api/auth/callback/google`}
+              </div>
+              <p className="text-[10px] text-[#DCE9D7]/60">
+                Set <code className="text-[#A6C48A]">GOOGLE_CLIENT_ID</code> and{" "}
+                <code className="text-[#A6C48A]">GOOGLE_CLIENT_SECRET</code> in your environment variables.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between pt-2">
+              <a
+                href="/docs/GOOGLE_AUTH_SETUP.md"
+                target="_blank"
+                rel="noreferrer"
+                className="text-xs text-[#A6C48A] hover:underline font-semibold"
+              >
+                Read Setup Guide →
+              </a>
+              <button
+                type="button"
+                onClick={() => setGoogleSetupModal(null)}
+                className="px-5 py-2 rounded-full bg-[#1F5138] hover:bg-[#477A50] text-[#F5F3E9] text-xs font-bold border border-[#A6C48A]/40 transition"
+              >
+                Close Notice
+              </button>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      )}
+    </AuthLayout>
   );
 }

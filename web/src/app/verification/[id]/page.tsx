@@ -100,14 +100,14 @@ export default function VerificationPage() {
           <div className="space-y-8 animate-fade-in">
             {/* Header */}
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F9B17A] mb-1">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B9A77D] mb-1">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Phase 07 — Elder Review & Cryptographic Provenance</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F3F0E7]">
                 Human Verification & Peer Attestation
               </h1>
-              <p className="text-sm text-[#A9AEC5] mt-1 max-w-2xl">
+              <p className="text-sm text-[#DCE4D1] mt-1 max-w-2xl">
                 A verified oral record requires human community sign-off. Peer elders audit the acoustic master, transcript accuracy, and cultural governance before issuing a Heritage Passport.
               </p>
             </div>
@@ -124,16 +124,16 @@ export default function VerificationPage() {
               {/* Left 2 Cols: Comprehensive Narrative Audit */}
               <div className="lg:col-span-2 space-y-6">
                 {/* 1. Audio Master */}
-                <div className="rounded-3xl border border-white/10 bg-[#242942]/90 p-6 backdrop-blur-xl space-y-3">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F9B17A] flex items-center gap-2">
+                <div className="rounded-3xl border border-[#8DA77A]/25 bg-[#173629]/95 p-6 backdrop-blur-xl space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#8DA77A]/20 pb-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#B9A77D] flex items-center gap-2">
                       <Volume2 className="w-4 h-4" /> 01 Audio Master Audit
                     </span>
                     <span className="text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full font-semibold">
                       Lossless PCM
                     </span>
                   </div>
-                  <div className="text-sm font-bold text-white">{workflow.title}</div>
+                  <div className="text-sm font-bold text-[#F3F0E7]">{workflow.title}</div>
                   <audio
                     src={workflow.audioUrl || "/audio/harvest_song.wav"}
                     controls
@@ -142,24 +142,24 @@ export default function VerificationPage() {
                 </div>
 
                 {/* 2. Transcript & Translation */}
-                <div className="rounded-3xl border border-white/10 bg-[#242942]/90 p-6 backdrop-blur-xl space-y-3">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F9B17A] flex items-center gap-2">
+                <div className="rounded-3xl border border-[#8DA77A]/25 bg-[#173629]/95 p-6 backdrop-blur-xl space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#8DA77A]/20 pb-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#B9A77D] flex items-center gap-2">
                       <FileText className="w-4 h-4" /> 02 Phonemic Script & Translation
                     </span>
-                    <span className="text-xs text-[#D9D9E2] bg-white/10 px-2.5 py-0.5 rounded-full font-semibold">
+                    <span className="text-xs text-[#DCE4D1] bg-[#10251C]/60 px-2.5 py-0.5 rounded-full font-semibold">
                       {workflow.detectedLanguage || "Telugu"}
                     </span>
                   </div>
-                  <p className="text-sm text-white font-serif leading-relaxed italic bg-white/5 p-4 rounded-xl border border-white/5">
+                  <p className="text-sm text-[#F3F0E7] font-serif leading-relaxed italic bg-[#10251C]/50 p-4 rounded-xl border border-[#8DA77A]/20">
                     &ldquo;{workflow.originalTranscript}&rdquo;
                   </p>
                   {workflow.translations && (
                     <div className="pt-2">
-                      <span className="text-[11px] text-[#A9AEC5] block mb-1">
+                      <span className="text-[11px] text-[#DCE4D1] block mb-1">
                         Primary Translation:
                       </span>
-                      <p className="text-xs text-[#D9D9E2] leading-relaxed">
+                      <p className="text-xs text-[#DCE4D1] leading-relaxed">
                         {Object.values(workflow.translations)[0]}
                       </p>
                     </div>
@@ -167,19 +167,19 @@ export default function VerificationPage() {
                 </div>
 
                 {/* 3. Cultural Context & Consent */}
-                <div className="rounded-3xl border border-white/10 bg-[#242942]/90 p-6 backdrop-blur-xl space-y-3">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F9B17A] flex items-center gap-2">
+                <div className="rounded-3xl border border-[#8DA77A]/25 bg-[#173629]/95 p-6 backdrop-blur-xl space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#8DA77A]/20 pb-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#B9A77D] flex items-center gap-2">
                       <BookOpen className="w-4 h-4" /> 03 Ethnographic Context & OCAP
                     </span>
-                    <span className="text-xs text-[#F9B17A] bg-[#F9B17A]/15 px-2.5 py-0.5 rounded-full font-semibold">
+                    <span className="text-xs text-[#B9A77D] bg-[#B9A77D]/15 px-2.5 py-0.5 rounded-full font-semibold">
                       Access: {workflow.consent?.accessLevel?.toUpperCase() || "PUBLIC"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#D9D9E2] leading-relaxed">
+                  <p className="text-xs text-[#DCE4D1] leading-relaxed">
                     {workflow.culturalContext?.background}
                   </p>
-                  <div className="text-[11px] text-[#A9AEC5] flex gap-4 pt-1">
+                  <div className="text-[11px] text-[#DCE4D1] flex gap-4 pt-1">
                     <span>Community: {workflow.culturalContext?.community}</span>
                     <span>Region: {workflow.culturalContext?.location}</span>
                   </div>
@@ -188,19 +188,19 @@ export default function VerificationPage() {
 
               {/* Right Column: Custodian Action Panel */}
               <div className="space-y-6">
-                <div className="rounded-3xl border border-[#F9B17A]/30 bg-[#242942]/95 p-6 backdrop-blur-xl shadow-2xl space-y-5">
+                <div className="rounded-3xl border border-[#8DA77A]/30 bg-[#173629]/95 p-6 backdrop-blur-xl shadow-2xl space-y-5">
                   <div>
-                    <h2 className="text-base font-bold text-white flex items-center gap-2">
-                      <Award className="w-5 h-5 text-[#F9B17A]" />
+                    <h2 className="text-base font-bold text-[#F3F0E7] flex items-center gap-2">
+                      <Award className="w-5 h-5 text-[#B9A77D]" />
                       Reviewer Decision
                     </h2>
-                    <p className="text-xs text-[#A9AEC5] mt-1">
-                      Attesting Custodian: <strong className="text-white">{user.name}</strong> ({user.roleTitle})
+                    <p className="text-xs text-[#DCE4D1] mt-1">
+                      Attesting Custodian: <strong className="text-[#F3F0E7]">{user.name}</strong> ({user.roleTitle})
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#A9AEC5] mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#DCE4D1] mb-1.5">
                       Attestation Notes / Verification Seal:
                     </label>
                     <textarea
@@ -208,7 +208,7 @@ export default function VerificationPage() {
                       placeholder="e.g. Oral pronunciation and ritual lineage verified with elders."
                       value={reviewerNotes}
                       onChange={(e) => setReviewerNotes(e.target.value)}
-                      className="w-full rounded-2xl border border-white/15 bg-[#2D3250] p-3 text-xs text-white focus:border-[#F9B17A] focus:outline-none"
+                      className="w-full rounded-2xl border border-[#8DA77A]/30 bg-[#26312A] p-3 text-xs text-[#F3F0E7] placeholder-[#8DA77A]/50 focus:border-[#8DA77A] focus:outline-none"
                     />
                   </div>
 
@@ -216,7 +216,7 @@ export default function VerificationPage() {
                   <div className="space-y-2.5 pt-2">
                     <button
                       onClick={handleApprove}
-                      className="w-full vr-button vr-button-primary !py-3 !px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#F9B17A]/25"
+                      className="w-full vr-button vr-button-primary !py-3 !px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#10251C]/40"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       <span>{isAlreadyVerified ? "Re-Approve & View Record" : "Approve & Certify Heritage"}</span>
@@ -232,7 +232,7 @@ export default function VerificationPage() {
 
                     <button
                       onClick={handleReject}
-                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2 text-xs font-medium text-red-300 hover:bg-red-500/15 transition"
+                      className="w-full flex items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 px-4 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/15 transition"
                     >
                       <XCircle className="w-4 h-4" />
                       <span>Reject Oral Submission</span>
@@ -240,10 +240,10 @@ export default function VerificationPage() {
                   </div>
 
                   {isAlreadyVerified && (
-                    <div className="pt-3 border-t border-white/10 text-center">
+                    <div className="pt-3 border-t border-[#8DA77A]/20 text-center">
                       <Link
                         href={`/heritage/${storyId}`}
-                        className="text-xs font-bold text-[#F9B17A] hover:underline flex items-center justify-center gap-1"
+                        className="text-xs font-bold text-[#8DA77A] hover:underline flex items-center justify-center gap-1"
                       >
                         <span>View Permanent Heritage Record</span>
                         <ArrowRight className="w-3.5 h-3.5" />

@@ -38,13 +38,13 @@ export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
     >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0C0908]/80 backdrop-blur-md animate-in fade-in-0 duration-200"
+        className="fixed inset-0 bg-[#10251C]/85 backdrop-blur-md animate-in fade-in-0 duration-200"
         onClick={onClose}
       />
 
       {/* Sheet */}
       <div
-        className={`relative w-full max-h-[88vh] rounded-t-3xl bg-[#1C1512]/95 border-t border-white/15 backdrop-blur-2xl shadow-[0_-20px_50px_rgba(0,0,0,0.8)] overflow-hidden z-10 animate-in slide-in-from-bottom duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col ${className}`}
+        className={`relative w-full max-h-[88vh] rounded-t-3xl bg-[#173629]/95 border-t border-[#8DA77A]/30 backdrop-blur-2xl shadow-[0_-20px_50px_rgba(0,0,0,0.8)] overflow-hidden z-10 animate-in slide-in-from-bottom duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col ${className}`}
       >
         {/* Drag handle */}
         <div className="flex justify-center pt-3 pb-1">
@@ -52,8 +52,8 @@ export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
         </div>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-3 border-b border-white/10">
-          <h3 className="text-base font-semibold text-[#F7F3EE]">{title}</h3>
+        <div className="flex items-center justify-between px-6 py-3 border-b border-[#8DA77A]/20">
+          <h3 className="text-base font-semibold text-[#F3F0E7]">{title}</h3>
           <GlassButton
             variant="icon"
             size="icon"
@@ -61,7 +61,7 @@ export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
             aria-label="Close sheet"
             className="w-8 h-8 min-w-[32px] min-h-[32px] rounded-lg"
           >
-            <X className="w-4 h-4 text-[#C4B5A5]" />
+            <X className="w-4 h-4 text-[#DCE4D1]" />
           </GlassButton>
         </div>
 

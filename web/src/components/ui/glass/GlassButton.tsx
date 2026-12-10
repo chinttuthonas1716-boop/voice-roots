@@ -28,7 +28,7 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   ...props
 }) => {
   const baseClasses =
-    "relative inline-flex items-center justify-center font-medium transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#E58A4E]/50 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.97] ease-[cubic-bezier(0.22,1,0.36,1)]";
+    "relative inline-flex items-center justify-center font-medium transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#8DA77A]/50 disabled:opacity-50 disabled:pointer-events-none active:scale-[0.97] ease-[cubic-bezier(0.22,1,0.36,1)]";
 
   const sizeClasses = {
     sm: "h-10 px-4 text-xs rounded-xl gap-2 min-h-[40px]",
@@ -39,21 +39,21 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
 
   const variantClasses = {
     primary:
-      "bg-[#E58A4E] hover:bg-[#ED9C66] text-[#0C0908] font-bold shadow-[0_8px_24px_-4px_rgba(229,138,78,0.45)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-4px_rgba(229,138,78,0.6)] border border-[#E58A4E]/60",
+      "bg-[#254735] hover:bg-[#173629] text-[#F3F0E7] font-bold shadow-[0_8px_24px_-4px_rgba(37,71,53,0.45)] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-4px_rgba(141,167,122,0.3)] border border-[#8DA77A]/50",
     secondary:
-      "bg-white/[0.06] hover:bg-white/[0.10] text-[#F7F3EE] border border-white/12 backdrop-blur-md hover:-translate-y-0.5 hover:border-white/25 shadow-[0_4px_16px_rgba(0,0,0,0.3)]",
+      "bg-white/[0.06] hover:bg-white/[0.10] text-[#F3F0E7] border border-[#8DA77A]/20 backdrop-blur-md hover:-translate-y-0.5 hover:border-[#8DA77A]/40 shadow-[0_4px_16px_rgba(0,0,0,0.3)]",
     ai:
-      "bg-[#D4A373] hover:bg-[#DFB388] text-white font-semibold shadow-[0_8px_24px_-4px_rgba(212,163,115,0.45)] hover:-translate-y-0.5 border border-[#D4A373]/60",
+      "bg-[#173629] hover:bg-[#254735] text-[#B9A77D] font-semibold shadow-[0_8px_24px_-4px_rgba(185,167,125,0.25)] hover:-translate-y-0.5 border border-[#B9A77D]/50",
     translate:
-      "bg-[#4E9F76] hover:bg-[#5DBF8E] text-[#0C0908] font-bold shadow-[0_8px_24px_-4px_rgba(78,159,118,0.45)] hover:-translate-y-0.5 border border-[#4E9F76]/60",
+      "bg-[#254735] hover:bg-[#173629] text-[#F3F0E7] font-bold shadow-[0_8px_24px_-4px_rgba(37,71,53,0.45)] hover:-translate-y-0.5 border border-[#8DA77A]/50",
     accent:
-      "bg-gradient-to-r from-[#D4A373] to-[#4E9F76] text-white font-semibold shadow-[0_8px_24px_-4px_rgba(212,163,115,0.4)] hover:-translate-y-0.5 border border-[#D4A373]/40",
+      "bg-gradient-to-r from-[#173629] via-[#254735] to-[#173629] text-[#F3F0E7] font-semibold shadow-[0_8px_24px_-4px_rgba(37,71,53,0.4)] hover:-translate-y-0.5 border border-[#8DA77A]/40",
     ghost:
-      "bg-transparent hover:bg-white/[0.08] text-[#C4B5A5] hover:text-[#F7F3EE] border border-transparent hover:border-white/10",
+      "bg-transparent hover:bg-white/[0.08] text-[#DCE4D1] hover:text-[#F3F0E7] border border-transparent hover:border-[#8DA77A]/20",
     danger:
       "bg-[#E05A6F]/15 hover:bg-[#E05A6F]/25 text-[#E05A6F] border border-[#E05A6F]/30 hover:border-[#E05A6F]/50 hover:-translate-y-0.5",
     icon:
-      "bg-white/[0.06] hover:bg-white/[0.10] text-[#F7F3EE] border border-white/12 hover:border-[#E58A4E]/40 backdrop-blur-md hover:-translate-y-0.5",
+      "bg-white/[0.06] hover:bg-white/[0.10] text-[#F3F0E7] border border-[#8DA77A]/20 hover:border-[#8DA77A]/50 backdrop-blur-md hover:-translate-y-0.5",
   };
 
   return (

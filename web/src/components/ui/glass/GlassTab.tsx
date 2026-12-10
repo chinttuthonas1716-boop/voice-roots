@@ -40,18 +40,18 @@ export const GlassTab: React.FC<GlassTabProps> = ({
             id={`tab-${tab.id}`}
             aria-controls={`panel-${tab.id}`}
             onClick={() => onChange(tab.id)}
-            className={`relative flex items-center gap-2 px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#E58A4E]/50 min-h-[40px] whitespace-nowrap
+            className={`relative flex items-center gap-2 px-4 py-2 text-xs md:text-sm font-medium rounded-xl transition-all duration-200 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#8DA77A]/50 min-h-[40px] whitespace-nowrap
               ${
                 isActive
-                  ? "text-[#F7F3EE] bg-white/[0.12] border border-white/20 shadow-[0_4px_16px_rgba(0,0,0,0.3)] font-semibold"
-                  : "text-[#C4B5A5] hover:text-[#F7F3EE] hover:bg-white/[0.05] border border-transparent"
+                  ? "text-[#F3F0E7] bg-[#254735]/80 border border-[#8DA77A]/40 shadow-[0_4px_16px_rgba(0,0,0,0.3)] font-semibold"
+                  : "text-[#DCE4D1] hover:text-[#F3F0E7] hover:bg-white/[0.05] border border-transparent"
               }
             `}
           >
             {tab.icon && (
               <span
                 className={`w-4 h-4 transition-colors ${
-                  isActive ? "text-[#E58A4E]" : "text-[#C4B5A5]/70"
+                  isActive ? "text-[#B9A77D]" : "text-[#DCE4D1]/70"
                 }`}
               >
                 {tab.icon}
@@ -59,12 +59,12 @@ export const GlassTab: React.FC<GlassTabProps> = ({
             )}
             <span>{tab.label}</span>
             {tab.badge && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#E58A4E]/20 text-[#E58A4E] font-medium">
+              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-[#B9A77D]/20 text-[#B9A77D] font-medium">
                 {tab.badge}
               </span>
             )}
             {isActive && variant === "underline" && (
-              <span className="absolute bottom-0 inset-x-2 h-0.5 bg-[#E58A4E] rounded-full" />
+              <span className="absolute bottom-0 inset-x-2 h-0.5 bg-[#8DA77A] rounded-full" />
             )}
           </button>
         );

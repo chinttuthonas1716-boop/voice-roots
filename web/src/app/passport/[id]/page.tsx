@@ -105,7 +105,7 @@ export default function HeritagePassportPage() {
       <div className="min-h-screen pb-24 pt-20">
         <Navbar />
         <main className="mx-auto max-w-lg px-4 py-16 text-center space-y-4">
-          <p className="text-base text-[#94A3B8]">Loading passport details...</p>
+          <p className="text-base text-[#DCE4D1]">Loading passport details...</p>
           <Link href="/dashboard" className="btn-glass">
             Back to My recordings
           </Link>
@@ -141,7 +141,7 @@ export default function HeritagePassportPage() {
         <div className="flex items-center justify-between print:hidden">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#94A3B8] hover:text-[#F8FAFC]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#DCE4D1] hover:text-[#F3F0E7]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to recordings</span>
@@ -150,9 +150,9 @@ export default function HeritagePassportPage() {
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 text-sm font-medium text-[#F8FAFC] hover:bg-white/10 transition"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/15 bg-white/5 text-sm font-medium text-[#F3F0E7] hover:bg-white/10 transition"
           >
-            <Printer className="h-4 w-4 text-[#F59E0B]" />
+            <Printer className="h-4 w-4 text-[#B9A77D]" />
             <span>Print passport</span>
           </button>
         </div>
@@ -162,14 +162,14 @@ export default function HeritagePassportPage() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/15 pb-4 print:border-black">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-500/10 border border-amber-500/30 text-base">
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#254735] border border-[#8DA77A]/30 text-base">
                 🌱
               </span>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#F59E0B] print:text-black">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#B9A77D] print:text-black">
                   Voice Roots
                 </p>
-                <h1 className="text-xl font-bold text-[#F8FAFC] print:text-black">
+                <h1 className="text-xl font-bold text-[#F3F0E7] print:text-black">
                   Heritage Passport
                 </h1>
               </div>
@@ -181,7 +181,7 @@ export default function HeritagePassportPage() {
                   Withdrawn
                 </span>
               )}
-              <span className="text-xs font-mono font-bold text-[#94A3B8] print:text-black">
+              <span className="text-xs font-mono font-bold text-[#DCE4D1] print:text-black">
                 {String(record.id).toUpperCase()}
               </span>
             </div>
@@ -210,36 +210,36 @@ export default function HeritagePassportPage() {
           {/* Details */}
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-medium text-[#94A3B8] print:text-gray-600">Story Title</p>
-              <h2 className="text-lg font-bold text-[#F8FAFC] print:text-black mt-0.5">
+              <p className="text-xs font-medium text-[#DCE4D1] print:text-gray-600">Story Title</p>
+              <h2 className="text-lg font-bold text-[#F3F0E7] print:text-black mt-0.5">
                 {record.title}
               </h2>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <p className="text-xs font-medium text-[#94A3B8] print:text-gray-600">Speaker / Community</p>
-                <p className="text-base font-semibold text-[#F8FAFC] print:text-black mt-0.5">
+                <p className="text-xs font-medium text-[#DCE4D1] print:text-gray-600">Speaker / Community</p>
+                <p className="text-base font-semibold text-[#F3F0E7] print:text-black mt-0.5">
                   {record.community || "Heritage Custodians"}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#94A3B8] print:text-gray-600">Spoken Language</p>
-                <p className="text-base font-semibold text-[#F8FAFC] print:text-black mt-0.5">
+                <p className="text-xs font-medium text-[#DCE4D1] print:text-gray-600">Spoken Language</p>
+                <p className="text-base font-semibold text-[#F3F0E7] print:text-black mt-0.5">
                   {record.language} {record.dialect ? `(${record.dialect})` : ""}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#94A3B8] print:text-gray-600">Recording Date</p>
-                <p className="text-base font-semibold text-[#F8FAFC] print:text-black mt-0.5">
+                <p className="text-xs font-medium text-[#DCE4D1] print:text-gray-600">Recording Date</p>
+                <p className="text-base font-semibold text-[#F3F0E7] print:text-black mt-0.5">
                   {formatDate(record.uploadDate)}
                 </p>
               </div>
 
               <div>
-                <p className="text-xs font-medium text-[#94A3B8] print:text-gray-600">Verification Status</p>
+                <p className="text-xs font-medium text-[#DCE4D1] print:text-gray-600">Verification Status</p>
                 {isWithdrawn ? (
                   <div className="inline-flex items-center gap-1.5 mt-0.5 px-2.5 py-1 rounded-full border border-rose-500/30 bg-rose-500/10 text-xs font-bold text-rose-300 print:text-black print:border-black">
                     <ShieldAlert className="h-3.5 w-3.5 text-rose-400 print:text-black" />
@@ -281,10 +281,10 @@ export default function HeritagePassportPage() {
           {/* QR Code Section */}
           <div className="pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 print:border-black">
             <div>
-              <p className="text-sm font-semibold text-[#F8FAFC] print:text-black">
+              <p className="text-sm font-semibold text-[#F3F0E7] print:text-black">
                 {isWithdrawn ? "Public Provenance Record" : "Scan to verify and listen"}
               </p>
-              <p className="text-xs text-[#94A3B8] print:text-gray-600 mt-0.5">
+              <p className="text-xs text-[#DCE4D1] print:text-gray-600 mt-0.5">
                 {isWithdrawn
                   ? "Verifiable proof of consent withdrawal and data purging"
                   : "Public digital record of oral heritage"}

@@ -110,7 +110,7 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
 
   return (
     <div
-      className={`rounded-3xl bg-[#1C1512]/80 border border-white/12 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 ${className}`}
+      className={`rounded-3xl bg-[#173629]/90 border border-[#8DA77A]/25 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-300 ${className}`}
     >
       <audio ref={audioRef} src={src} preload="metadata" />
 
@@ -119,23 +119,23 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           {/* Metadata */}
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-[#E58A4E]/20 to-[#4E9F76]/20 border border-white/15 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(229,138,78,0.25)]">
+            <div className="relative w-12 h-12 rounded-2xl bg-[#254735] border border-[#8DA77A]/30 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(141,167,122,0.25)]">
               <span className="text-xl">🎙️</span>
               {isPlaying && (
-                <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#E58A4E] rounded-full animate-ping" />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#8DA77A] rounded-full animate-ping" />
               )}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h4 className="text-sm font-semibold text-[#F7F3EE] truncate">
+                <h4 className="text-sm font-semibold text-[#F3F0E7] truncate">
                   {title}
                 </h4>
                 <GlassBadge variant="gold" size="sm">
                   {language}
                 </GlassBadge>
               </div>
-              <p className="text-xs text-[#C4B5A5] truncate mt-0.5">
-                {speaker} • <span className="text-[#C4B5A5]/70">{dialect}</span>
+              <p className="text-xs text-[#DCE4D1] truncate mt-0.5">
+                {speaker} • <span className="text-[#DCE4D1]/70">{dialect}</span>
               </p>
             </div>
           </div>
@@ -149,13 +149,13 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
               aria-label="Restart audio track"
               className="w-10 h-10 min-w-[40px] min-h-[40px]"
             >
-              <RotateCcw className="w-4 h-4 text-[#C4B5A5]" />
+              <RotateCcw className="w-4 h-4 text-[#DCE4D1]" />
             </GlassButton>
 
             <button
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause audio track" : "Play audio track"}
-              className="w-12 h-12 rounded-2xl bg-[#E58A4E] hover:bg-[#ED9C66] text-[#0C0908] flex items-center justify-center shadow-[0_4px_24px_rgba(229,138,78,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#E58A4E]/50 min-w-[48px] min-h-[48px]"
+              className="w-12 h-12 rounded-2xl bg-[#254735] hover:bg-[#10251C] border border-[#8DA77A]/50 text-[#F3F0E7] flex items-center justify-center shadow-[0_4px_24px_rgba(37,71,53,0.45)] hover:scale-105 active:scale-95 transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#8DA77A]/50 min-w-[48px] min-h-[48px]"
             >
               {isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
@@ -174,7 +174,7 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
               {isMuted ? (
                 <VolumeX className="w-4 h-4 text-[#E05A6F]" />
               ) : (
-                <Volume2 className="w-4 h-4 text-[#C4B5A5]" />
+                <Volume2 className="w-4 h-4 text-[#DCE4D1]" />
               )}
             </GlassButton>
 
@@ -199,7 +199,7 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
 
         {/* Scrubber & Duration */}
         <div className="mt-4 flex items-center gap-3">
-          <span className="text-[11px] font-mono text-[#C4B5A5] w-10 text-right tabular-nums">
+          <span className="text-[11px] font-mono text-[#DCE4D1] w-10 text-right tabular-nums">
             {formatTime(currentTime)}
           </span>
           <div className="relative flex-1 flex items-center">
@@ -211,14 +211,14 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
               value={currentTime}
               onChange={handleSeek}
               aria-label="Seek track position"
-              className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#E58A4E] focus:outline-none"
+              className="w-full h-1.5 bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#8DA77A] focus:outline-none"
             />
             <div
-              className="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-[#E58A4E] to-[#ED9C66] rounded-lg pointer-events-none"
+              className="absolute left-0 top-1/2 -translate-y-1/2 h-1.5 bg-gradient-to-r from-[#8DA77A] to-[#B9A77D] rounded-lg pointer-events-none"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <span className="text-[11px] font-mono text-[#C4B5A5] w-10 tabular-nums">
+          <span className="text-[11px] font-mono text-[#DCE4D1] w-10 tabular-nums">
             {formatTime(duration)}
           </span>
         </div>
@@ -226,30 +226,30 @@ export const GlassPlayer: React.FC<GlassPlayerProps> = ({
 
       {/* Expandable Dual-View: Transcript + Parallel Translation */}
       {isExpanded && (
-        <div className="border-t border-white/10 bg-black/30 p-5 space-y-4 animate-in slide-in-from-top-2 duration-200">
+        <div className="border-t border-[#8DA77A]/20 bg-[#10251C]/60 p-5 space-y-4 animate-in slide-in-from-top-2 duration-200">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Original Spoken Transcript */}
-            <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2">
+            <div className="p-4 rounded-2xl bg-[#26312A] border border-[#8DA77A]/20 space-y-2">
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[#E58A4E]" />
-                <h5 className="text-xs font-semibold uppercase tracking-wider text-[#E58A4E]">
+                <FileText className="w-4 h-4 text-[#B9A77D]" />
+                <h5 className="text-xs font-semibold uppercase tracking-wider text-[#B9A77D]">
                   Original Phonetic Recording ({language})
                 </h5>
               </div>
-              <p className="text-sm text-[#F7F3EE] leading-relaxed font-serif italic">
+              <p className="text-sm text-[#F3F0E7] leading-relaxed font-serif italic">
                 "{transcript}"
               </p>
             </div>
 
             {/* Parallel Indic Translation */}
-            <div className="p-4 rounded-2xl bg-[#4E9F76]/[0.06] border border-[#4E9F76]/25 space-y-2">
+            <div className="p-4 rounded-2xl bg-[#254735]/40 border border-[#8DA77A]/30 space-y-2">
               <div className="flex items-center gap-2">
-                <Languages className="w-4 h-4 text-[#4E9F76]" />
-                <h5 className="text-xs font-semibold uppercase tracking-wider text-[#4E9F76]">
+                <Languages className="w-4 h-4 text-[#8DA77A]" />
+                <h5 className="text-xs font-semibold uppercase tracking-wider text-[#8DA77A]">
                   IndicTrans2 Standard Translation (English / Indic)
                 </h5>
               </div>
-              <p className="text-sm text-[#F7F3EE] leading-relaxed">
+              <p className="text-sm text-[#F3F0E7] leading-relaxed">
                 "{translation}"
               </p>
             </div>

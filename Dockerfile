@@ -14,6 +14,7 @@ FROM python:3.11-slim
 # Install system dependencies including FFmpeg and libsndfile
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
+    espeak-ng \
     ffmpeg \
     libsndfile1 \
     curl \

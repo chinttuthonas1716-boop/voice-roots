@@ -293,7 +293,68 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // --- Provider D: Transparent Diagnostic Response when credentials are not configured ---
+    // --- Provider D: Local Offline Whisper ASR Engine ---
+    try {
+      const fs = await import("fs");
+      const path = await import("path");
+      const { execFile } = await import("child_process");
+      const util = await import("util");
+      const execFileAsync = util.promisify(execFile);
+
+      const ext = path.extname(file.name) || ".wav";
+      const tempAudioPath = path.join("/tmp", `vr_asr_${requestId}${ext}`);
+      await fs.promises.writeFile(tempAudioPath, buffer);
+
+      const candidatePaths = [
+        path.resolve(process.cwd(), "scripts/local_asr.py"),
+        path.resolve(process.cwd(), "../scripts/local_asr.py"),
+        path.resolve(process.cwd(), "web/scripts/local_asr.py"),
+        "/Users/harsha/.gemini/antigravity/scratch/voice-roots/scripts/local_asr.py",
+        "/Users/harsha/.gemini/antigravity/scratch/voice-roots/web/scripts/local_asr.py",
+      ];
+      let chosenScript = "";
+      for (const p of candidatePaths) {
+        if (fs.existsSync(p)) {
+          chosenScript = p;
+          break;
+        }
+      }
+
+      if (chosenScript) {
+        const { stdout, stderr } = await execFileAsync("python3", [chosenScript, tempAudioPath, requestedLang], {
+          timeout: 45000,
+          env: {
+            ...process.env,
+            PATH: `/Users/harsha/.gemini/antigravity/scratch/voice-roots/scratch/bin:${process.env.PATH || ""}`,
+          },
+        });
+
+        // Clean up temp file
+        await fs.promises.unlink(tempAudioPath).catch(() => {});
+
+        const parsed = JSON.parse(stdout.trim());
+        if (parsed.success && parsed.transcript) {
+          const detected = detectScriptAndLanguage(parsed.transcript);
+          return NextResponse.json({
+            success: true,
+            transcript: parsed.transcript,
+            language: requestedLang,
+            detectedLanguage: detected.code,
+            detectedLanguageName: detected.name,
+            detectedScript: detected.script,
+            detectedConfidence: detected.confidence,
+            provider: "Local-Whisper-Base",
+            model: "whisper-base-local",
+            durationMs: Date.now() - startTime,
+            fileName: file.name,
+          });
+        }
+      }
+    } catch (localErr) {
+      console.error("Local Whisper ASR Error:", localErr);
+    }
+
+    // --- Provider E: Transparent Diagnostic Response when credentials are not configured ---
     // We NEVER return fake transcripts or pretended success.
     console.log(
       JSON.stringify({

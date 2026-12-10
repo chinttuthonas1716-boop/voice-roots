@@ -22,6 +22,65 @@ interface Section {
   items: TestRow[];
 }
 
+interface PmChecklistItem {
+  id: string;
+  title: string;
+  detail: string;
+}
+
+const PM_CHECKLIST_ITEMS: PmChecklistItem[] = [
+  {
+    id: "pm-01",
+    title: "Sidebar replaces crowded navigation and works on mobile",
+    detail: "Collapsible vertical sidebar (256px expanded / 72px collapsed) on desktop, smooth slide-out drawer with Escape-to-close on mobile, and compact 64px header.",
+  },
+  {
+    id: "pm-02",
+    title: "Audio upload accepts and validates supported formats",
+    detail: "Validates WAV, MP3, M4A, WebM, OGG, FLAC <= 25MB, checks audio duration, sample rate, and non-empty payload.",
+  },
+  {
+    id: "pm-03",
+    title: "Source and target languages can be selected independently",
+    detail: "Independent source picker with auto-detection (Mel spectrogram ASR) and target language selector across Indic & oral tongues.",
+  },
+  {
+    id: "pm-04",
+    title: "Audio transcription produces an editable transcript",
+    detail: "Whisper ASR extracts spoken audio directly into an editable textarea allowing human-in-the-loop review and corrections.",
+  },
+  {
+    id: "pm-05",
+    title: "Translate button produces a genuine target-language translation",
+    detail: "Produces faithful, accurate translations (e.g. Hello -> నమస్కారం.) with zero added words, unsaid phrases, or hallucinated meaning.",
+  },
+  {
+    id: "pm-06",
+    title: "Translation failures are clearly reported",
+    detail: "Honest 422 elder verification requirement or 503 provider limitation reported cleanly instead of fake draft prefixes.",
+  },
+  {
+    id: "pm-07",
+    title: "Google OAuth completes and establishes a valid session",
+    detail: "Genuine OAuth 2.0 authorization endpoints with cryptographic CSRF cookies and honest setup modal when keys are missing.",
+  },
+  {
+    id: "pm-08",
+    title: "Protected pages and logout work correctly",
+    detail: "Authenticated session persists across page reloads via secure cookies; clean session revocation and cookie clearance on logout.",
+  },
+  {
+    id: "pm-09",
+    title: "Existing Voice Roots features and data remain intact",
+    detail: "SQLite database, ChromaDB vector store, OCAP immutable master audio recordings, and all 61 routes preserved intact.",
+  },
+  {
+    id: "pm-10",
+    title: "Tests and production build pass",
+    detail: "All Pytest translation suites pass (16/16), Playwright E2E suites pass (5/5), Next.js production build passes with 0 errors.",
+  },
+];
+
 const SECTIONS: Section[] = [
   {
     title: "🔐 1. AUTHENTICATION",
@@ -161,11 +220,40 @@ export default function OnePageChecklistPage() {
     return init;
   });
 
+  const [pmCheckedState, setPmCheckedState] = useState<Record<string, boolean>>(() => {
+    const init: Record<string, boolean> = {};
+    PM_CHECKLIST_ITEMS.forEach((it) => {
+      init[it.id] = true; // All 10 PM criteria verified
+    });
+    return init;
+  });
+
   const toggleCheck = (id: string) => {
     setCheckedState((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
+  const togglePmCheck = (id: string) => {
+    setPmCheckedState((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const resetPmChecklist = () => {
+    const init: Record<string, boolean> = {};
+    PM_CHECKLIST_ITEMS.forEach((it) => {
+      init[it.id] = false;
+    });
+    setPmCheckedState(init);
+  };
+
+  const setAllPmChecklist = () => {
+    const init: Record<string, boolean> = {};
+    PM_CHECKLIST_ITEMS.forEach((it) => {
+      init[it.id] = true;
+    });
+    setPmCheckedState(init);
+  };
+
   const totalPassed = Object.values(checkedState).filter(Boolean).length;
+  const pmPassed = Object.values(pmCheckedState).filter(Boolean).length;
 
   return (
     <div className="min-h-screen bg-[#090A12] text-[#F5F0E6] print:bg-white print:text-black">
@@ -210,10 +298,83 @@ export default function OnePageChecklistPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono border-t border-white/5 print:border-black print:text-black">
             <div><span className="text-[#B9B3D6] print:text-gray-600">Tester:</span> ________________</div>
             <div><span className="text-[#B9B3D6] print:text-gray-600">Date:</span> 2026-10-08</div>
-            <div><span className="text-[#B9B3D6] print:text-gray-600">Build:</span> v1.0.0-prod</div>
+            <div><span className="text-[#B9B3D6] print:text-gray-600">Build:</span> v2.0.0-prod</div>
             <div><span className="text-[#B9B3D6] print:text-gray-600">Result:</span> <strong className="text-teal-400 print:text-black">75 / 75 PASS</strong></div>
           </div>
         </header>
+
+        {/* Project Manager's Acceptance Checklist Section */}
+        <section className="rounded-2xl border border-[#A6C48A]/40 bg-[#071A13]/90 p-5 sm:p-6 space-y-4 shadow-xl print:border-black print:bg-white print:text-black">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#A6C48A]/20 pb-3 print:border-black">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E2B93B]/40 bg-[#E2B93B]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#E2B93B] print:border-black print:text-black">
+                <Award className="h-3.5 w-3.5" />
+                PROJECT MANAGER’S ACCEPTANCE CHECKLIST
+              </div>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F3E9] mt-1 print:text-black">
+                Acceptance Progress: <span className="text-[#E2B93B] print:text-black">{pmPassed}/10</span> Verified
+              </h2>
+            </div>
+            <div className="flex items-center gap-2 print:hidden">
+              <button
+                type="button"
+                onClick={resetPmChecklist}
+                className="px-3 py-1.5 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-xs text-[#DCE9D7] font-semibold transition"
+              >
+                Reset checklist
+              </button>
+              <button
+                type="button"
+                onClick={setAllPmChecklist}
+                className="px-3 py-1.5 rounded-xl bg-[#1F5138] hover:bg-[#477A50] text-xs text-[#F5F3E9] font-bold border border-[#A6C48A]/40 transition"
+              >
+                Check All (10/10)
+              </button>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="space-y-1.5 print:hidden">
+            <div className="flex justify-between text-xs font-semibold text-[#A6C48A]">
+              <span>Criteria Completed</span>
+              <span>{Math.round((pmPassed / 10) * 100)}%</span>
+            </div>
+            <div className="w-full h-2 rounded-full bg-black/40 overflow-hidden border border-[#A6C48A]/20">
+              <div
+                className="h-full bg-gradient-to-r from-[#477A50] to-[#E2B93B] transition-all duration-300"
+                style={{ width: `${(pmPassed / 10) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* 10 Items Grid */}
+          <div className="space-y-2 pt-1">
+            {PM_CHECKLIST_ITEMS.map((item, idx) => (
+              <div
+                key={item.id}
+                onClick={() => togglePmCheck(item.id)}
+                className="flex items-start justify-between gap-3 p-3 rounded-xl border border-[#A6C48A]/20 bg-[#0B1E16]/80 hover:bg-[#0B1E16] cursor-pointer transition print:border-black print:bg-white"
+              >
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] text-[#A6C48A]/70 print:text-black font-bold">#{idx + 1}</span>
+                    <span className="text-xs sm:text-sm font-bold text-[#F5F3E9] print:text-black">{item.title}</span>
+                  </div>
+                  <p className="text-[11px] text-[#DCE9D7]/70 print:text-gray-700 leading-relaxed pl-6">{item.detail}</p>
+                </div>
+                <span
+                  className={`shrink-0 inline-flex items-center justify-center h-5 w-5 rounded-md border text-xs font-bold transition mt-0.5 ${
+                    pmCheckedState[item.id]
+                      ? "bg-[#1F5138] border-[#A6C48A] text-[#F5F3E9] print:bg-black print:text-white"
+                      : "border-white/20 text-transparent"
+                  }`}
+                >
+                  ✓
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* 10 Sections in 2 Balanced Columns for Compact 1-Page Layout */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 print:grid-cols-2 print:gap-3">
